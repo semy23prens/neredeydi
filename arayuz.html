@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Neredeydi</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{
+  --bg:#f5f0fd; --panel:#ffffff; --side:#ece3fb; --text:#25193f; --muted:#6e6189; --faint:#a397bb;
+  --line:#e2d7f5; --hover:#f3ecfe; --sel:#ebdffe; --sel-line:#c7aef5; --accent:#7c3aed; --accent-2:#6d28d9;
+  --accent-soft:#f0e7ff; --danger:#c4320a; --danger-soft:#fff1ec; --hit:#fde68a; --shadow:0 1px 2px rgba(60,20,110,.07),0 4px 16px rgba(60,20,110,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#2a1f4a; --panel:#352860; --side:#241a42; --text:#f1ebff; --muted:#c0b2e0; --faint:#8f80b3;
+    --line:#4a3a7d; --hover:#41316f; --sel:#553f94; --sel-line:#7d62c9; --accent:#b48cff; --accent-2:#c9a8ff;
+    --accent-soft:#44336f; --danger:#ff8a6b; --danger-soft:#4a2a3a; --hit:#7a5a1a; --shadow:0 1px 2px rgba(15,5,35,.35),0 4px 16px rgba(15,5,35,.3);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font:14px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
+button{font:inherit;color:inherit}
+svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.app{display:grid;grid-template-columns:232px 1fr;height:100vh}
+
+/* ---------- kenar cubugu */
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px 12px;min-height:0}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 16px}
+.brand img{width:30px;height:30px}
+.brand b{font-size:17px;letter-spacing:-.2px}
+.side h4{margin:14px 10px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);font-weight:600}
+.nav{display:flex;flex-direction:column;gap:2px;overflow:auto;min-height:0}
+.nav button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:8px 10px;border-radius:8px;
+  cursor:pointer;text-align:left;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav button:hover{background:var(--hover)}
+.nav button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav button svg{color:var(--muted)}
+.nav button.on svg{color:var(--accent)}
+.navscroll{flex:1;overflow:auto;min-height:0;margin:0 -4px;padding:0 4px}
+.idx{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--muted)}
+.idx .t{color:var(--text);font-weight:600;margin-bottom:2px;display:flex;justify-content:space-between;align-items:center}
+.idx .t button{border:0;background:none;color:var(--accent);cursor:pointer;font-size:12px;padding:0}
+.bar{height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:5px;transition:width .4s}
+.bar.ind i{width:35%;animation:ind 1.2s infinite ease-in-out}
+@keyframes ind{0%{margin-left:-35%}100%{margin-left:100%}}
+
+/* ---------- ana alan */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:18px 20px 14px;gap:12px}
+.search{display:flex;align-items:center;gap:10px;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;
+  padding:0 8px 0 16px;height:54px;box-shadow:var(--shadow);transition:border-color .15s}
+.search:focus-within{border-color:var(--accent)}
+.search > svg{width:22px;height:22px;color:var(--muted)}
+.search input{flex:1;border:0;outline:0;background:none;font-size:18px;color:var(--text);min-width:0;user-select:text}
+.search input::placeholder{color:var(--faint)}
+.x{border:0;background:none;color:var(--faint);cursor:pointer;padding:6px;border-radius:8px;display:none}
+.x:hover{background:var(--hover);color:var(--text)}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:600;font-size:13px;white-space:nowrap}
+.seg button.on{background:var(--panel);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sprog{height:3px;margin:-9px 14px 0;border-radius:3px;overflow:hidden;visibility:hidden}
+.sprog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);padding:6px 12px;border-radius:999px;
+  cursor:pointer;white-space:nowrap;font-size:13px}
+.chip:hover{border-color:var(--sel-line)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){.chip.on,.btn.pri{color:#1e1238 !important}}
+.chip .n{font-size:11.5px;font-weight:600;opacity:.65;margin-left:1px}
+.chip.on .n{opacity:.9}
+.chip.zero{opacity:.45}
+.grph{display:flex;align-items:center;gap:8px;margin:12px 10px 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.grph:first-child{margin-top:4px}
+.grph b{color:var(--text)}
+.grph:after{content:"";flex:1;border-top:1px solid var(--line)}
+.pill.ok{background:#e7f6ec;color:#1a7f37}
+.btn.danger{color:var(--danger)}
+.card{display:flex;flex-direction:column}
+.list{flex:1;min-height:0;height:auto}
+#extra{display:none;border-bottom:1px solid var(--line);padding:12px 14px 10px}
+#extra.on{display:block}
+.starbtn{border:0;background:none;cursor:pointer;color:var(--faint);padding:4px;border-radius:8px}
+.starbtn svg{width:22px;height:22px}
+.starbtn:hover{background:var(--hover);color:#e3a008}
+.starbtn.on{color:#e3a008}.starbtn.on svg{fill:#e3a008}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.tag i{font-style:normal;cursor:pointer;opacity:.6}.tag i:hover{opacity:1}
+.tagadd{border:1px dashed var(--line);background:none;border-radius:999px;padding:2px 9px;font-size:11.5px;color:var(--muted);cursor:pointer}
+.tagadd:hover{border-color:var(--accent);color:var(--accent)}
+.taginp{border:1px solid var(--accent);border-radius:999px;padding:2px 9px;font-size:12px;outline:0;background:var(--panel);color:var(--text);width:130px;user-select:text}
+.row .nm .st{color:#e3a008;margin-right:4px}
+.row .nm .tag{margin-left:6px;vertical-align:1px}
+.warnv{display:flex;gap:8px;align-items:flex-start;margin-top:10px;background:#fff7e6;color:#8a5300;border:1px solid #f5c86a;border-radius:10px;padding:8px 10px;font-size:12.5px}
+.warnv svg{width:16px;height:16px;margin-top:1px}
+.warnv a{color:inherit;font-weight:700}
+@media (prefers-color-scheme: dark){.warnv{background:#3a2c10;color:#f5c86a;border-color:#6b4f12}}
+.mini{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:6px 6px;border-radius:9px;cursor:pointer}
+.mini:hover{background:var(--hover)}
+.mini .badge{width:32px;height:32px;font-size:9.5px}
+.mini .nm{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .sub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .mt{text-align:right;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.mini .mt b{display:block;font-weight:500;color:var(--text)}
+.tblwrap{overflow:auto;max-height:100%;border:1px solid var(--line);border-radius:8px}
+.tbl{border-collapse:collapse;font-size:12px;user-select:text}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:4px 8px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.tbl th{position:sticky;top:0;background:var(--bg);font-weight:700;z-index:1}
+.tbl tr:hover td{background:var(--hover)}
+.smart{display:none;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:-4px}
+.smart.on{display:flex}
+.smart .tag{font-size:12px}
+.smart button{border:0;background:none;color:var(--accent);cursor:pointer;font-size:12.5px;text-decoration:underline;padding:0}
+.heat{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.hgrid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,13px);gap:3px}
+.hc{width:13px;height:13px;border-radius:3px;background:var(--line);cursor:pointer;border:1px solid transparent}
+.hc.l1{background:#e0cffd}.hc.l2{background:#c09cf8}.hc.l3{background:#9a62f0}.hc.l4{background:#6d28d9}
+@media (prefers-color-scheme: dark){.hc.l1{background:#4e3a86}.hc.l2{background:#7350b8}.hc.l3{background:#9b72e6}.hc.l4{background:#d0b3ff}}
+.hc.sel{border-color:var(--text);outline:1px solid var(--text)}
+.hc.fut{visibility:hidden}
+.hdays{display:grid;grid-template-rows:repeat(7,13px);gap:3px;font-size:10px;color:var(--faint);line-height:13px}
+.hmonths{display:flex;font-size:10.5px;color:var(--faint);margin:0 0 4px 28px;gap:0}
+.hinfo{font-size:13px;color:var(--muted);min-width:220px}
+.hinfo b{display:block;color:var(--text);font-size:16px;margin-bottom:2px}
+.hinfo button{margin-top:8px}
+.btn.danger:hover{background:var(--danger-soft);border-color:var(--danger)}
+.menu button.danger{color:var(--danger)}
+.gbtn{border:1px solid var(--line);background:var(--panel);color:var(--danger);border-radius:7px;padding:2px 9px;font-size:11.5px;font-weight:600;cursor:pointer;order:2}
+.hitlist .hit{padding:8px 10px;border-radius:8px;border:1px solid var(--line);margin-bottom:6px;font-size:12.5px;line-height:1.5;user-select:text}
+.hitlist .hit b.n{display:inline-block;min-width:20px;color:var(--muted);font-weight:600}
+.types{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.types .tr{display:grid;grid-template-columns:92px 1fr 64px;gap:8px;align-items:center;font-size:12px}
+.types .tb{height:8px;border-radius:5px;background:var(--line);overflow:hidden}.types .tb i{display:block;height:100%;border-radius:5px}
+.types .tr span:last-child{text-align:right;color:var(--muted)}
+.sugg{margin-top:4px;font-size:15px}.sugg a{color:var(--accent);font-weight:700;cursor:pointer}
+.help{font-size:12.5px;line-height:1.7;color:var(--muted);text-align:left;margin:14px auto 0;max-width:560px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.help code{background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:12px;cursor:pointer}
+#back{font-weight:600}
+#back:disabled{opacity:.4;cursor:default}
+#back:not(:disabled){color:var(--accent);border-color:var(--sel-line)}
+.toast button{margin-left:12px;background:none;border:1px solid rgba(255,255,255,.5);color:inherit;border-radius:6px;padding:2px 10px;font:inherit;font-weight:700;cursor:pointer}
+.toast button:hover{background:rgba(255,255,255,.15)}
+.gbtn.sel{color:var(--accent)}
+.gbtn.sel:hover{background:var(--accent-soft);border-color:var(--accent)}
+.pill.blue{background:#f0e7ff;color:#6d28d9}
+@media (prefers-color-scheme: dark){.pill.blue{background:#44336f;color:#d6c2ff}}
+.cmp{display:grid;grid-template-columns:1fr auto 1fr auto;gap:10px;align-items:center}
+.cmpbox{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--muted);cursor:pointer;min-width:0}
+.cmpbox:hover{border-color:var(--accent)}
+.cmpbox small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.cmpbox b{display:block;color:var(--text);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmpsum{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cmpsum span{background:var(--bg);border-radius:8px;padding:4px 9px;font-size:12px;color:var(--muted)}
+.cmpsum span b{color:var(--text)}
+.cmpsum span.bad b{color:var(--danger)}
+.infocard{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+.infocard b{color:var(--text)}
+.gbtn:hover{background:var(--danger-soft);border-color:var(--danger)}
+.grph .gsp{flex:1;border-top:1px solid var(--line);order:1}
+.grph.withbtn:after{display:none}
+.crumb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px 10px;font-size:13px;color:var(--muted)}
+.crumb button{border:0;background:none;color:var(--accent);cursor:pointer;padding:2px 4px;border-radius:5px;font:inherit}
+.crumb button:hover{background:var(--hover)}
+.crumb b{color:var(--text)}
+.srow{display:grid;grid-template-columns:36px 1fr 120px 90px;gap:12px;align-items:center;padding:7px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.srow:hover{background:var(--hover)}
+.srow.sel{background:var(--sel);border-color:var(--sel-line)}
+.srow .badge{width:32px;height:32px}
+.srow .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .sub{color:var(--muted);font-size:12px}
+.sbar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.sbar i{display:block;height:100%;border-radius:8px;background:var(--accent)}
+.sbar.warn i{background:#e26a12}.sbar.bad i{background:var(--danger)}
+.srow .sz{text-align:right;font-weight:600;font-size:13px}
+.zitem{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:13px}
+.zitem svg{width:16px;height:16px;color:var(--muted)}
+.zitem small{margin-left:auto;color:var(--faint)}
+.pill.gray{background:var(--bg);color:var(--muted)}
+@media (prefers-color-scheme: dark){.pill.ok{background:#173a24;color:#6fdd8b}}
+.recent{position:absolute;z-index:30;left:0;right:0;top:60px;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px;display:none}
+.recent.open{display:block}
+.recent .rh{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--faint);font-weight:600}
+.recent .rh button{border:0;background:none;color:var(--accent);cursor:pointer;font-size:12px;text-transform:none;letter-spacing:0}
+.recent .ri{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left;font-size:14px}
+.recent .ri:hover,.recent .ri.act{background:var(--hover)}
+.recent .ri svg{color:var(--faint);width:16px;height:16px}
+.recent .ri small{margin-left:auto;color:var(--faint);font-size:11.5px}
+.nav button .unpin{margin-left:auto;opacity:0;padding:0 4px;border-radius:5px;color:var(--muted);font-size:15px;line-height:1}
+.nav button:hover .unpin{opacity:1}
+.nav button .unpin:hover{background:var(--line);color:var(--text)}
+.chip .dot{width:9px;height:9px;border-radius:3px}
+
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sel{position:relative}
+.sel select{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:6px 30px 6px 12px;
+  border-radius:9px;font:inherit;font-size:13px;cursor:pointer;outline:0}
+.sel select.set{border-color:var(--accent);color:var(--accent);font-weight:600}
+.sel:after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;border:solid var(--muted);border-width:0 1.6px 1.6px 0;
+  transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.tbtn{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);padding:6px 11px;border-radius:9px;cursor:pointer;font-size:13px}
+.tbtn:hover{border-color:var(--sel-line)}
+.tbtn.on{border-color:var(--accent);color:var(--accent)}
+.tbtn svg{width:16px;height:16px}
+.count{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pop{position:absolute;z-index:20;top:calc(100% + 6px);left:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 12px 32px rgba(0,0,0,.18);padding:8px;min-width:290px;display:none}
+.pop.open{display:block}
+.pop label{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:8px;cursor:pointer}
+.pop label:hover{background:var(--hover)}
+.pop input{accent-color:var(--accent);margin-top:3px}
+.pop small{display:block;color:var(--muted);font-size:12px}
+
+/* ---------- sonuclar + onizleme */
+.body{flex:1;display:grid;grid-template-columns:1fr 380px;gap:14px;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);min-height:0;overflow:hidden;position:relative}
+.list{height:100%;overflow:auto;padding:6px;outline:0}
+.row{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:7px 10px;border-radius:10px;cursor:default;border:1px solid transparent}
+.row:hover{background:var(--hover)}
+.row.sel{background:var(--sel);border-color:var(--sel-line)}
+.row .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sub{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr}
+.row .mt{text-align:right;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.row .mt b{display:block;font-weight:500;color:var(--text);opacity:.85}
+.row.del .nm{color:var(--danger)}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--danger-soft);color:var(--danger);margin-right:6px;vertical-align:1px}
+mark{background:var(--hit);color:inherit;border-radius:3px;padding:0 1px}
+
+.badge{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.2px;overflow:hidden;position:relative}
+.badge img{width:100%;height:100%;object-fit:cover}
+.badge svg{width:20px;height:20px;stroke:#fff}
+.k-word{background:#2b5cad}.k-excel{background:#1f7a46}.k-ppt{background:#c4461f}.k-pdf{background:#d92d20}
+.k-img{background:#7c3aed}.k-video{background:#e26a12}.k-audio{background:#0e9384}.k-text{background:#5d6b82}
+.k-zip{background:#8a6d3b}.k-mail{background:#0b76d1}.k-app{background:#344054}.k-file{background:#98a2b3}
+.k-dir{background:#f4b400}.k-dir svg{stroke:#5c4400}
+
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--muted)}
+.empty .ico{width:64px;height:64px;border-radius:18px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.empty .ico svg{width:30px;height:30px}
+.empty h2{margin:0 0 6px;color:var(--text);font-size:20px;font-weight:650}
+.empty p{margin:0 0 18px;max-width:520px}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(150px,200px));gap:10px}
+.tip{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;cursor:pointer;text-align:left}
+.tip:hover{border-color:var(--sel-line);background:var(--hover)}
+.tip b{display:flex;gap:8px;align-items:center;color:var(--text);margin-bottom:3px}
+.tip b svg{color:var(--accent)}
+.tip span{font-size:12px}
+.empty ul{text-align:left;margin:0;padding-left:20px;line-height:1.9}
+
+.pv{display:flex;flex-direction:column;height:100%}
+.pvh{padding:18px 18px 12px;border-bottom:1px solid var(--line)}
+.pvh .badge{width:48px;height:48px;border-radius:12px;font-size:12px;margin-bottom:10px}
+.pvh .badge svg{width:26px;height:26px}
+.pvh h3{margin:0 0 6px;font-size:16px;word-break:break-word;user-select:text}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px;color:var(--muted)}
+.kv span:nth-child(even){color:var(--text);word-break:break-all;user-select:text}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.btn{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);padding:7px 12px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:var(--accent-2)}
+.btn svg{width:16px;height:16px}
+.tabs{display:flex;gap:4px;padding:10px 18px 0}
+.tabs button{border:0;background:none;padding:6px 10px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:600;font-size:12.5px}
+.tabs button.on{background:var(--accent-soft);color:var(--accent)}
+.pvb{flex:1;overflow:auto;padding:14px 18px 18px;min-height:0}
+.pvb img.full{max-width:100%;border-radius:10px;display:block;margin-bottom:12px;box-shadow:var(--shadow)}
+.pvb video,.pvb audio{width:100%;border-radius:10px}
+.pvb iframe{width:100%;height:100%;border:0;border-radius:8px;min-height:400px}
+.txt{white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.55;user-select:text}
+.note{font-size:12px;color:var(--muted);background:var(--bg);border-radius:8px;padding:7px 10px;margin-bottom:10px;display:flex;gap:6px;align-items:center}
+.ditem{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:13px}
+.ditem svg{width:16px;height:16px;color:var(--muted)}
+.pvempty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--faint);text-align:center;padding:30px}
+.pvempty svg{width:40px;height:40px;margin-bottom:10px}
+
+.menu{position:fixed;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:5px;min-width:220px;display:none}
+.menu button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:8px 10px;border-radius:7px;cursor:pointer;text-align:left}
+.menu button:hover{background:var(--hover)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.offline{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:80;display:none;gap:10px;align-items:center;
+  background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger);border-radius:12px;padding:10px 16px;font-size:13px;max-width:560px;box-shadow:var(--shadow)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#3b2470;color:#fff;padding:10px 16px;border-radius:10px;
+  opacity:0;transition:.25s;pointer-events:none;z-index:60;font-size:13px}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.modal{position:fixed;inset:0;background:rgba(30,12,60,.5);display:none;align-items:center;justify-content:center;z-index:70}
+.modal.open{display:flex}
+.tbtn.livepill{background:var(--accent);color:#fff;border-color:transparent;font-weight:600}
+@media (prefers-color-scheme: dark){ .tbtn.livepill{color:#1d1236} }
+.unote{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--accent-soft);font-size:13px;white-space:pre-wrap;user-select:text}
+.unote svg{width:16px;height:16px;margin-top:1px;color:var(--accent)}
+.unote span{flex:1;min-width:0;overflow-wrap:anywhere}
+.unote button{border:0;background:none;color:var(--accent);cursor:pointer;font-size:12px;padding:0}
+.notearea{width:100%;min-height:70px;margin-top:10px;border:1px solid var(--accent);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;background:var(--panel);color:var(--text);resize:vertical;outline:0;user-select:text}
+.notebtns{display:flex;gap:8px;margin-top:6px}
+.row .sub .unotei{color:var(--accent);font-weight:600}
+.row .sub .remi{color:#b7791f;font-weight:600}
+.row .sub .remi.late{color:var(--danger)}
+.qbadge{margin-left:auto;background:var(--danger);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0 7px;line-height:18px}
+.remb{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(234,170,0,.14);font-size:13px}
+.remb.late{background:var(--danger-soft)}
+.remb svg{width:16px;height:16px;margin-top:1px;color:#b7791f}
+.remb span{flex:1;min-width:0}
+.remb button{border:0;background:none;color:var(--accent);cursor:pointer;font-size:12px;padding:0;margin-left:8px}
+.rchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.rchips button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:12.5px}
+.rchips button.on,.rchips button:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.sheets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.sheets button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:3px 10px;cursor:pointer;font-size:12px}
+.sheets button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600}
+.pill.note{background:var(--accent-soft);color:var(--accent);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:-3px}
+.rnform{display:grid;grid-template-columns:auto 1fr;gap:7px 10px;align-items:center;font-size:13px}
+.rnform input[type=text]{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:inherit;background:var(--panel);color:var(--text);outline:0;user-select:text}
+.rnform input[type=text]:focus{border-color:var(--accent)}
+.rnform small{color:var(--muted)}
+.rnprev{max-height:230px;overflow:auto;margin-top:12px;font-size:12.5px;border-top:1px solid var(--line)}
+.rnprev div{padding:4px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.rnprev .same{color:var(--faint)}
+.rnprev .bad{color:var(--danger)}
+.rnprev b{font-weight:600;overflow-wrap:anywhere}
+.rnprev span{overflow-wrap:anywhere}
+.dlg{background:var(--panel);border-radius:16px;padding:22px;width:min(520px,90vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.dlg h3{margin:0 0 8px}
+.dlg .lst{max-height:220px;overflow:auto;font-size:13px;color:var(--muted);margin:10px 0 18px;background:var(--bg);border-radius:10px;padding:8px 12px;word-break:break-all}
+.dlg .acts{justify-content:flex-end}
+.dlg.wide{width:min(1000px,94vw)}
+.dsum{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px;font-size:13px}
+.dsum span{padding:3px 10px;border-radius:999px;background:var(--bg)}
+.dsum .a{background:rgba(26,127,55,.16)} .dsum .d{background:rgba(196,50,10,.16)} .dsum .c{background:rgba(234,170,0,.2)}
+.dfiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.dfiles b{color:var(--text)}
+.diff{max-height:58vh;overflow:auto;font-size:13px;user-select:text;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.diff div{padding:4px 10px 4px 28px;white-space:pre-wrap;overflow-wrap:anywhere;position:relative;border-bottom:1px solid var(--line)}
+.diff div::before{position:absolute;left:10px;color:var(--muted);font-weight:700}
+.diff .d-add{background:rgba(26,127,55,.12)} .diff .d-add::before{content:"+";color:#1a7f37}
+.diff .d-del{background:rgba(196,50,10,.10);color:var(--muted)} .diff .d-del::before{content:"−";color:var(--danger)}
+.diff .d-chg{background:rgba(234,170,0,.10)} .diff .d-chg::before{content:"~";color:#b7791f}
+.diff .d-skip{color:var(--faint);font-style:italic;text-align:center;padding-left:10px}
+.diff ins{background:rgba(26,127,55,.3);text-decoration:none;border-radius:3px}
+.diff del{background:rgba(196,50,10,.25);border-radius:3px}
+.orgl{max-height:300px;overflow:auto;font-size:13px;margin:8px 0 12px}
+.orgl div{padding:6px 0;border-bottom:1px solid var(--line)}
+.orgl small{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.minicmp{border:1px solid var(--line);background:var(--panel);border-radius:7px;font-size:11.5px;padding:2px 7px;cursor:pointer;margin-top:4px;color:var(--accent)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px;border:2px solid var(--panel)}
+::-webkit-scrollbar-track{background:transparent}
+@media (max-width:1100px){.body{grid-template-columns:1fr 320px}}
+@media (max-width:900px){.app{grid-template-columns:64px 1fr}.side .lbl,.side h4,.brand b,.idx{display:none}.body{grid-template-columns:1fr}.pvcard{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><img src="/favicon.ico" alt=""><b>Neredeydi</b></div>
+    <div class="navscroll">
+      <h4>Hızlı erişim</h4>
+      <div class="nav" id="quick"></div>
+      <h4 id="savedH" style="display:none">Kayıtlı aramalar</h4>
+      <div class="nav" id="savednav"></div>
+      <h4 id="pinsH" style="display:none">Sabitlenenler</h4>
+      <div class="nav" id="pins"></div>
+      <h4 id="tagsH" style="display:none">Etiketler</h4>
+      <div class="nav" id="tagnav"></div>
+      <h4>Konum</h4>
+      <div class="nav" id="locs"></div>
+    </div>
+    <div class="idx" id="idx">
+      <div class="t"><span id="idxT">Hazırlanıyor…</span><button id="rescan" title="Bilgisayarı yeniden tara">Yenile</button></div>
+      <div id="idxS"></div>
+      <div class="bar" id="idxBar"><i></i></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div style="position:relative" id="sbox">
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" placeholder="Dosya, klasör veya belge adı yazın…" autocomplete="off" spellcheck="false" autofocus>
+        <button class="x" id="clear" title="Temizle (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <div class="seg" id="mode">
+          <button data-m="name" class="on" title="Dosya veya klasör adında ara">Adında</button>
+          <button data-m="content" title="Word, Excel, PDF, PowerPoint ve resimlerdeki yazının içinde ara">İçinde</button>
+        </div>
+      </div>
+      <div class="sprog" id="sprog"><i></i></div>
+      <div class="recent" id="recent"></div>
+    </div>
+
+    <div class="chips" id="types"></div>
+
+    <div class="tools">
+      <button class="tbtn" id="back" disabled title="Bir önceki ekrana dön (Alt+Sol ok)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Geri al</button>
+      <div class="sel"><select id="date">
+        <option value="">Her zaman</option><option value="today">Bugün</option><option value="yesterday">Dün</option>
+        <option value="7d">Son 7 gün</option><option value="30d">Son 30 gün</option><option value="3m">Son 3 ay</option>
+        <option value="year">Bu yıl</option><option value="lastyear">Geçen yıl</option><option value="old">1 yıldan eski</option>
+      </select></div>
+      <div class="sel"><select id="size">
+        <option value="">Her boyut</option><option value="small">Küçük (&lt; 1 MB)</option><option value="medium">Orta (1–100 MB)</option>
+        <option value="large">Büyük (&gt; 100 MB)</option><option value="huge">Çok büyük (&gt; 1 GB)</option>
+      </select></div>
+      <div class="sel"><select id="sort">
+        <option value="">Sırala: Önerilen</option><option value="new">En yeni önce</option><option value="old">En eski önce</option>
+        <option value="az">Ada göre (A→Z)</option><option value="big">En büyük önce</option>
+      </select></div>
+      <div style="position:relative">
+        <button class="tbtn" id="optBtn"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Seçenekler</button>
+        <div class="pop" id="opts">
+          <label><input type="checkbox" id="o_path"><div>Klasör adlarında da ara<small>Dosyanın adını değil de bulunduğu klasörü hatırlıyorsanız</small></div></label>
+          <label><input type="checkbox" id="o_sys" checked><div>Sistem ve program dosyalarını gizle<small>Windows, Program Files, AppData gibi klasörler</small></div></label>
+          <label><input type="checkbox" id="o_del" checked><div>Silinmiş dosyaları da göster<small>Geri Dönüşüm Kutusu'ndakiler kırmızı görünür</small></div></label>
+        </div>
+      </div>
+      <button class="tbtn" id="saveSearch" title="Bu aramayı (kelime, tür, tarih, konum…) sol menüye kaydet; tek tıkla yeniden çalıştırın"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Aramayı kaydet</button>
+      <button class="tbtn" id="export" title="Sonuç listesini Excel'de açılabilen dosyaya kaydet"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Excel'e aktar</button>
+      <button class="tbtn livepill" id="livePill" style="display:none" title="Tarama beklemeden eklendi — göster"></button>
+      <div class="count" id="count"></div>
+    </div>
+
+    <div class="smart" id="smart"></div>
+
+    <div class="body">
+      <div class="card"><div id="extra"></div><div class="list" id="list" tabindex="0"></div><div class="empty" id="empty"></div></div>
+      <div class="card pvcard"><div class="pv" id="pv"></div></div>
+    </div>
+  </main>
+</div>
+
+<div class="offline" id="offline"><div><b>Uygulamayla bağlantı kurulamıyor</b><br>Birkaç saniye içinde kendiliğinden düzelmezse pencereyi kapatıp masaüstündeki Neredeydi simgesinden yeniden açın.</div></div>
+<div class="menu" id="menu"></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="dlg"><h3 id="mT"></h3><div id="mB"></div><div class="acts" id="mA"></div></div></div>
+
+<script>
+const TOKEN = "__TOKEN__";
+const $ = s => document.querySelector(s);
+
+/* ---------------- simgeler */
+const I = {
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  download:'<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>',
+  bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  rescue:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+  big:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  desktop:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 13h18"/>',
+  docs:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  pictures:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+  cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/>',
+  drive:'<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M5 13 7 5h10l2 8M17 16.5h.01"/>',
+  folderpick:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+  open:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  inside:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>',
+  play:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',
+  pin:'<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/>',
+  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/>',
+  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+  excel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+  pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+  archive:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  clip:'<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 13l2 2 4-4"/>',
+  fire:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1.2 2.5 2 2.5-.5-3 .5-5.5 1-8z"/>',
+  bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+  note:'<path d="M5 3h10l4 4v14H5z"/><path d="M8 10h8M8 14h8M8 18h5"/>',
+  diff:'<rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="M5.5 9h3M15.5 9h3M7 13v3M5.5 14.5h3"/>',
+  imgpdf:'<rect x="3" y="4" width="12" height="10" rx="1.5"/><path d="m3 12 4-4 5 5"/><path d="M14 10h4l3 3v8h-9v-5"/>',
+  shrink:'<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
+  cut:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  printer:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  photos:'<rect x="7" y="3" width="14" height="12" rx="1.5"/><path d="M17 15v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h3"/><path d="m7 12 4-3 3 2 4-3 3 2"/>',
+  backup:'<path d="M12 3v12m0 0-4-4m4 4 4-4"/><rect x="3" y="15" width="18" height="6" rx="1.5"/><path d="M7 18h.01"/>',
+  sort:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M7 12h4M7 15h7M7 18h2"/>',
+  zip:'<path d="M6 3h12v18H6z"/><path d="M11 3v2h2v2h-2v2h2v2h-2v3h2v3h-2z"/>',
+  gather:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6m0 0-2.5-2.5M12 16l2.5-2.5"/>',
+  rename:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  merge:'<path d="M7 3v5a5 5 0 0 0 5 5 5 5 0 0 1 5 5v3M17 3v5a5 5 0 0 1-3 4.6M4 18l3 3 3-3"/>',
+  ghost:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M10 12.5a2 2 0 1 1 3 1.7c-.6.4-1 .8-1 1.5M12 18v.01"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
+  compare:'<rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M6 9h1M6 13h1M17 9h1M17 13h1"/>',
+  broom:'<path d="M14 3l-4 9M7 12h8l2 9H5z"/><path d="M9 16v5M13 16v5"/>',
+  pin:'<path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+  music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+};
+const svg = (n, cls='') => `<svg viewBox="0 0 24 24" class="${cls}">${I[n]||''}</svg>`;
+
+const TYPES = [["all","Tümü",""],["dir","Klasör","#f4b400"],["word","Word","#2b5cad"],["excel","Excel","#1f7a46"],["pdf","PDF","#d92d20"],
+  ["ppt","PowerPoint","#c4461f"],["img","Resim","#7c3aed"],["video","Video","#e26a12"],["audio","Müzik","#0e9384"],
+  ["text","Metin","#5d6b82"],["zip","Arşiv","#8a6d3b"],["mail","E-posta","#0b76d1"],["app","Program","#344054"]];
+const QUICK = [["opened","Son açtıklarım","clock"],["frequent","Sık açtıklarım","fire"],["timeline","Zaman tüneli","cal"],["recent","Son değiştirdiklerim","edit"],
+  ["downloads","Son indirilenler","download"],["starred","Yıldızlılar","star"],["notes","Notlu dosyalar","note"],["reminders","Hatırlatmalar","bell"],["deleted","Silinen dosyalar","bin"],["gone","Kaybolan dosyalar","ghost"],["sources","Nereden indirdim?","globe"],
+  ["unsaved","Kurtarılan Office belgeleri","rescue"],["big","En büyük dosyalar","big"],["dupes","Kopya dosyalar","copy"],["similar","Benzer fotoğraflar","photos"],
+  ["oldbig","Eski büyük dosyalar","archive"],["space","Disk alanı","pie"],["organize","İndirilenleri düzenle","sort"],["compare","Klasör karşılaştır","compare"],["cleanup","Temizlik","broom"]];
+
+/* ---------------- durum */
+const S = {q:"", mode:"name", type:"all", date:"", size:"", loc:"all", preset:null, in_path:false, hide_sys:true, show_del:true, smart:true, tag:null};
+let rows = [], view = [], rendered = 0, cur = -1, selSet = new Set(), sid = 0, needles = [], customLoc = null, lastInfo = "";
+
+/* ---------------- yardimcilar */
+/* Sunucuya istek: her istegin bir zaman siniri var; ayni turden yeni istek gelince eskisi iptal edilir
+   (yoksa yavas istekler birikip pencereyi kilitliyordu). */
+const inflight = {};
+async function api(path, body, slot, timeoutMs){
+  const ctl = new AbortController();
+  if(slot){ if(inflight[slot]) inflight[slot].abort(); inflight[slot] = ctl; }
+  const tm = setTimeout(() => ctl.abort(), timeoutMs || 45000);
+  try {
+    const r = await fetch(path, {method:"POST", headers:{"X-Token":TOKEN, "Content-Type":"application/json"}, body:JSON.stringify(body||{}), signal:ctl.signal});
+    if(!r.ok){ let e={}; try{e=await r.json()}catch(_){}; throw new Error(e.error||("HTTP "+r.status)); }
+    const j = await r.json(); online(true); return j;
+  } catch(e){
+    if(e.name==="AbortError") throw new Error("iptal");
+    online(false); throw e;
+  } finally { clearTimeout(tm); if(slot && inflight[slot]===ctl) delete inflight[slot]; }
+}
+let offCount = 0;
+function online(ok){
+  offCount = ok ? 0 : offCount + 1;
+  const b = document.getElementById("offline"); if(!b) return;
+  b.style.display = offCount >= 3 ? "flex" : "none";
+}
+const TRMAP = {"ç":"c","Ç":"c","ğ":"g","Ğ":"g","ı":"i","I":"i","İ":"i","ö":"o","Ö":"o","ş":"s","Ş":"s","ü":"u","Ü":"u","â":"a","Â":"a","î":"i","Î":"i","û":"u","Û":"u"};
+function norm(s){ let o=""; for(const c of s){ const m = TRMAP[c]; if(m){o+=m;continue} const l=c.toLowerCase(); o += l.length===c.length ? l : c; } return o; }
+const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function hl(text, words){
+  text = String(text??""); if(!words.length) return esc(text);
+  const n = norm(text), marks = new Array(text.length).fill(false);
+  for(const w of words){ if(!w) continue; let k = n.indexOf(w); while(k>=0){ for(let j=k;j<k+w.length;j++) marks[j]=true; k = n.indexOf(w, k+w.length);} }
+  let out="", on=false;
+  for(let i=0;i<text.length;i++){ if(marks[i]&&!on){out+="<mark>";on=true} if(!marks[i]&&on){out+="</mark>";on=false} out+=esc(text[i]); }
+  return out + (on?"</mark>":"");
+}
+function fmtSize(n){ if(n==null||n<0) return ""; const u=["B","KB","MB","GB","TB"]; let i=0; while(n>=1024&&i<4){n/=1024;i++} return (i?n.toFixed(1).replace(".",","):n)+" "+u[i]; }
+function fmtTime(ts){
+  if(!ts) return ""; const d=new Date(ts*1000), now=new Date(), p=x=>String(x).padStart(2,"0");
+  const t=`${p(d.getHours())}:${p(d.getMinutes())}`, day=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(d>=day) return "Bugün "+t; if(d>=new Date(day-864e5)) return "Dün "+t;
+  return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}`;
+}
+const fmtNum = n => Number(n||0).toLocaleString("tr-TR");
+let toastT; function toast(m, undo, label){
+  const t=$("#toast"); t.textContent=m;
+  if(undo){ const b=document.createElement("button"); b.textContent=label||"Geri al"; b.onclick=async()=>{ t.classList.remove("show"); clearTimeout(toastT); await undo(); }; t.appendChild(b); }
+  t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"), undo?8000:2200); }
+const LABEL = {word:"DOC",excel:"XLS",ppt:"PPT",pdf:"PDF",text:"TXT",zip:"ZIP",mail:"@",app:"EXE"};
+const IMG_OK = new Set(["jpg","jpeg","png","gif","bmp","webp","ico"]);
+function fileUrl(p){ return "/file?p="+encodeURIComponent(p)+"&t="+TOKEN; }
+function badge(r, big){
+  const k = r.kind || "file";
+  if(k==="dir") return `<div class="badge k-dir">${svg("folder")}</div>`;
+  if(k==="img" && IMG_OK.has(r.ext) && r.size < 4e6 && !big) return `<div class="badge k-img">${svg("pictures")}<img alt="" data-src="${fileUrl(r.path)}" style="position:absolute;inset:0;opacity:0"></div>`;
+  if(k==="img") return `<div class="badge k-img">${svg("pictures")}</div>`;
+  if(k==="video") return `<div class="badge k-video">${svg("play")}</div>`;
+  if(k==="audio") return `<div class="badge k-audio">${svg("music")}</div>`;
+  const lbl = LABEL[k] || (r.ext||"?").slice(0,4).toUpperCase();
+  return `<div class="badge k-${k}">${esc(lbl)}</div>`;
+}
+
+/* ---------------- kenar cubugu */
+function buildSide(locs){
+  $("#quick").innerHTML = QUICK.map(([k,l,i])=>`<button data-p="${k}">${svg(i)}<span class="lbl">${l}</span></button>`).join("");
+  $("#locs").innerHTML = locs.map(l=>`<button data-l="${esc(l.key)}" title="${esc(l.label)}">${svg(l.icon)}<span class="lbl">${esc(l.label)}</span></button>`).join("")
+    + `<button data-l="__pick">${svg("folderpick")}<span class="lbl" id="pickLbl">Klasör seç…</span></button>`;
+  $("#quick").onclick = e => { const b=e.target.closest("button"); if(!b) return; const k=b.dataset.p;
+    if(k==="organize"){ organizeModal(null); return; }
+    S.preset=k; S.tag=null; S.q=""; $("#q").value=""; S.date=""; S.size=""; S.loc="all"; S.type="all"; $("#date").value=""; $("#size").value=""; if(S.mode==="content") setMode("name");
+    syncUI(); search(); };
+  $("#locs").onclick = async e => { const b=e.target.closest("button"); if(!b) return; let k=b.dataset.l;
+    if(k==="__pick"){ toast("Klasör seçme penceresi açılıyor…"); let r; try { r = await api("/api/pickfolder", {}, "pick", 600000); } catch(e){ return; } if(!r.path) return; customLoc=r.path; k=r.path;
+      $("#pickLbl").textContent = r.path.split("\\").filter(Boolean).pop() || r.path; b.title=r.path; }
+    S.loc = k; leaveSpecial(); syncUI(); search(); };
+  syncUI();
+}
+/* konum secilince, konuma gore suzulemeyen ekranlardan normal listeye gec */
+const NO_LOC = new Set(["timeline","space","compare","gone","sources","cleanup","opened","frequent","notes","reminders"]);
+function leaveSpecial(){ if(NO_LOC.has(S.preset)){ S.preset = null; $("#extra").classList.remove("on"); } }
+function syncUI(){
+  document.querySelectorAll("#quick button").forEach(b=>b.classList.toggle("on", b.dataset.p===S.preset));
+  document.querySelectorAll("#pins button").forEach(b=>b.classList.toggle("on", b.dataset.l===S.loc));
+  document.querySelectorAll("#tagnav button").forEach(b=>b.classList.toggle("on", b.dataset.tag===S.tag));
+  document.querySelectorAll("#locs button").forEach(b=>{ const k=b.dataset.l; b.classList.toggle("on", k===S.loc || (k==="__pick" && customLoc && S.loc===customLoc)); });
+  document.querySelectorAll("#types .chip").forEach(b=>b.classList.toggle("on", b.dataset.t===S.type));
+  $("#date").classList.toggle("set", !!S.date); $("#size").classList.toggle("set", !!S.size); $("#sort").classList.toggle("set", !!$("#sort").value);
+  $("#clear").style.display = (S.q || S.preset || S.tag || S.type!=="all" || S.date || S.size || S.loc!=="all") ? "block" : "none";
+  $("#optBtn").classList.toggle("on", S.in_path || !S.hide_sys || !S.show_del);
+}
+$("#types").innerHTML = TYPES.map(([k,l,c])=>`<button class="chip" data-t="${k}">${c?`<span class="dot" style="background:${c}"></span>`:""}${l}<span class="n"></span></button>`).join("");
+/* her turde kac sonuc var (bos turler soluk gorunur) */
+function setCounts(c){
+  const has = c && Object.keys(c).length;
+  document.querySelectorAll("#types .chip").forEach(b => {
+    const n = has ? (c[b.dataset.t] || 0) : null;
+    b.querySelector(".n").textContent = n===null ? "" : fmtNum(n);
+    b.classList.toggle("zero", n===0 && b.dataset.t!==S.type);
+  });
+}
+function countsFromRows(list){ const c={all:list.length}; list.forEach(r=>{ const k=r.dir?"dir":r.kind; c[k]=(c[k]||0)+1; }); return c; }
+async function loadCounts(my){
+  if(S.mode==="content" && S.q.trim()){ setCounts(null); return; }
+  try { const c = await api("/api/counts", {...S}, "counts", 20000); if(my===sid) setCounts(c); } catch(_){}
+}
+$("#types").onclick = e => { const b=e.target.closest(".chip"); if(!b) return; S.type = b.dataset.t;
+  if(["timeline","space","compare"].includes(S.preset)){ // bu ekranlarda tur filtresi yok: listeyi suz
+    view = S.type==="all" ? rows.slice() : rows.filter(r => (r.dir?"dir":r.kind)===S.type); renderList(true); syncUI(); return; }
+  syncUI(); search(); };
+
+/* ---------------- son aramalar (bu bilgisayarda saklanir) */
+const RKEY = "nd_recent";
+const getRecent = () => { try { return JSON.parse(localStorage.getItem(RKEY)) || []; } catch(_){ return []; } };
+function saveRecent(q, mode){
+  q = q.trim(); if(q.length < 2) return;
+  const list = getRecent().filter(x => !(norm(x.q)===norm(q) && x.mode===mode));
+  list.unshift({q, mode, t: Date.now()}); localStorage.setItem(RKEY, JSON.stringify(list.slice(0, 8)));
+}
+let recentIdx = -1;
+function showRecent(){
+  const list = getRecent(), R = $("#recent");
+  if(!list.length || $("#q").value.trim()){ R.classList.remove("open"); return; }
+  recentIdx = -1;
+  R.innerHTML = `<div class="rh">Son aramalar<button id="rclear">Geçmişi temizle</button></div>` + list.map((x,i)=>
+    `<button class="ri" data-i="${i}">${svg(x.mode==="content"?"inside":"clock")}${esc(x.q)}${x.mode==="content"?"<small>içinde</small>":""}</button>`).join("");
+  R.classList.add("open");
+}
+function hideRecent(){ $("#recent").classList.remove("open"); }
+$("#recent").addEventListener("mousedown", e => {
+  e.preventDefault();
+  if(e.target.id==="rclear"){ localStorage.removeItem(RKEY); hideRecent(); return; }
+  const b = e.target.closest(".ri"); if(!b) return; useRecent(getRecent()[+b.dataset.i]);
+});
+function useRecent(x){ if(!x) return; hideRecent(); setMode(x.mode); $("#q").value = x.q; S.q = x.q; S.preset = null; syncUI(); search(); }
+$("#q").addEventListener("focus", showRecent);
+$("#q").addEventListener("blur", () => setTimeout(hideRecent, 120));
+$("#q").addEventListener("keydown", e => {
+  const R=$("#recent"); if(!R.classList.contains("open")) return;
+  const items=[...R.querySelectorAll(".ri")];
+  if(e.key==="ArrowDown"){ e.preventDefault(); e.stopImmediatePropagation(); recentIdx=Math.min(items.length-1, recentIdx+1); }
+  else if(e.key==="ArrowUp"){ e.preventDefault(); recentIdx=Math.max(0, recentIdx-1); }
+  else if(e.key==="Enter" && recentIdx>=0){ e.preventDefault(); e.stopImmediatePropagation(); useRecent(getRecent()[recentIdx]); return; }
+  else if(e.key==="Escape"){ hideRecent(); return; }
+  else return;
+  items.forEach((b,i)=>b.classList.toggle("act", i===recentIdx));
+}, true);
+let recentTimer;
+
+/* ---------------- kayitli aramalar (Everything'deki yer imleri gibi) */
+const SVKEY = "nd_saved";
+const getSaved = () => { try { return JSON.parse(localStorage.getItem(SVKEY)) || []; } catch(_){ return []; } };
+function renderSaved(){
+  const list = getSaved();
+  $("#savedH").style.display = list.length ? "" : "none";
+  $("#savednav").innerHTML = list.map((x,i) => `<button data-sv="${i}" title="${esc(describeS(x.S))}">${svg("bookmark")}<span class="lbl">${esc(x.name)}</span><span class="unpin" data-svrm="${i}" title="Kayıtlı aramayı sil">×</span></button>`).join("");
+}
+function describeS(st){
+  const parts = [];
+  if(st.q) parts.push(`“${st.q}”${st.mode==="content"?" (içinde)":""}`);
+  if(st.type && st.type!=="all") parts.push((TYPES.find(t=>t[0]===st.type)||[,""])[1]);
+  if(st.date) parts.push($(`#date option[value="${st.date}"]`)?.textContent || st.date);
+  if(st.size) parts.push($(`#size option[value="${st.size}"]`)?.textContent || st.size);
+  if(st.loc && st.loc!=="all") parts.push(st.loc.split("\\").filter(Boolean).pop() || st.loc);
+  if(st.preset) parts.push((QUICK.find(q=>q[0]===st.preset)||[,st.preset])[1]);
+  if(st.tag) parts.push("#" + st.tag);
+  return parts.join(" · ");
+}
+$("#saveSearch").onclick = () => {
+  const st = JSON.parse(JSON.stringify(S));
+  if(!(st.q || st.type!=="all" || st.date || st.size || st.loc!=="all" || st.preset || st.tag)){ toast("Önce bir arama yapın, sonra kaydedin"); return; }
+  const def = describeS(st).slice(0, 40);
+  modal("Arama kaydedilsin mi?", `<div class="note">${esc(describeS(st))}</div><input class="taginp" id="svName" style="width:100%;margin-top:10px" value="${esc(def)}" placeholder="Bir ad verin (ör. Vergi belgeleri)">`,
+    [["Vazgeç",""],["Kaydet","pri"]], i => { if(i!==1) return; const name = ($("#svName").value || def).trim();
+      const list = getSaved(); list.push({name, S: st}); localStorage.setItem(SVKEY, JSON.stringify(list.slice(-20))); renderSaved();
+      toast(`“${name}” sol menüye kaydedildi`, () => { localStorage.setItem(SVKEY, JSON.stringify(getSaved().slice(0, -1))); renderSaved(); }); });
+  setTimeout(() => { const n = $("#svName"); if(n){ n.focus(); n.select(); n.onkeydown = e => { e.stopPropagation(); if(e.key==="Enter") $("#mA .pri").click(); }; } }, 50);
+};
+$("#savednav").onclick = e => {
+  const rm = e.target.closest("[data-svrm]");
+  if(rm){ e.stopPropagation(); const list = getSaved(); const [gone] = list.splice(+rm.dataset.svrm, 1); localStorage.setItem(SVKEY, JSON.stringify(list)); renderSaved();
+    toast(`“${gone.name}” silindi`, () => { const l = getSaved(); l.splice(+rm.dataset.svrm, 0, gone); localStorage.setItem(SVKEY, JSON.stringify(l)); renderSaved(); }); return; }
+  const b = e.target.closest("[data-sv]"); if(!b) return; const x = getSaved()[+b.dataset.sv]; if(!x) return;
+  Object.assign(S, JSON.parse(JSON.stringify(x.S)));
+  $("#q").value = S.q; $("#date").value = S.date; $("#size").value = S.size; setMode(S.mode);
+  syncUI(); search();
+};
+renderSaved();
+
+/* ---------------- sabitlenen klasorler */
+const PKEY = "nd_pins";
+const getPins = () => { try { return JSON.parse(localStorage.getItem(PKEY)) || []; } catch(_){ return []; } };
+function renderPins(){
+  const pins = getPins();
+  $("#pinsH").style.display = pins.length ? "" : "none";
+  $("#pins").innerHTML = pins.map(p => `<button data-l="${esc(p)}" title="${esc(p)}">${svg("folder")}<span class="lbl">${esc(p.split("\\").filter(Boolean).pop()||p)}</span><span class="unpin" data-unpin="${esc(p)}" title="Sabitlemeyi kaldır">×</span></button>`).join("");
+  syncUI();
+}
+function addPin(path){ const pins = getPins().filter(p => p.toLowerCase()!==path.toLowerCase()); pins.push(path); localStorage.setItem(PKEY, JSON.stringify(pins.slice(-12))); renderPins(); }
+$("#pins").onclick = e => {
+  const u = e.target.closest("[data-unpin]");
+  if(u){ e.stopPropagation(); localStorage.setItem(PKEY, JSON.stringify(getPins().filter(p=>p!==u.dataset.unpin))); if(S.loc===u.dataset.unpin) S.loc="all"; renderPins(); search(); return; }
+  const b = e.target.closest("button"); if(!b) return; S.loc = b.dataset.l; leaveSpecial(); syncUI(); search();
+};
+
+/* ---------------- arama kutusu ve filtreler */
+let deb;
+$("#q").addEventListener("input", e => { S.q = e.target.value; S.smart = true; if(S.q) hideRecent(); else showRecent(); if(S.preset && S.preset!=="opened" && S.q) S.preset=null; syncUI(); clearTimeout(deb); deb=setTimeout(search, S.mode==="content"?450:220); });
+$("#q").addEventListener("keydown", e => { if(e.key==="Enter"){ clearTimeout(deb); search(); } if(e.key==="ArrowDown" && view.length){ e.preventDefault(); $("#list").focus(); select(0); } });
+function setMode(m){ S.mode=m; document.querySelectorAll("#mode button").forEach(b=>b.classList.toggle("on", b.dataset.m===m));
+  $("#q").placeholder = m==="content" ? "Belgenin veya resmin İÇİNDE geçen kelimeyi yazın…" : "Dosya, klasör veya belge adı yazın…"; }
+$("#mode").onclick = e => { const b=e.target.closest("button"); if(!b) return; setMode(b.dataset.m); $("#q").focus(); syncUI(); if(S.q) search(); };
+$("#date").onchange = e => { S.date = e.target.value; syncUI(); search(); };
+$("#size").onchange = e => { S.size = e.target.value; syncUI(); search(); };
+$("#sort").onchange = () => { syncUI(); applySort(); renderList(true); };
+$("#clear").onclick = () => clearAll();
+function clearAll(){ S.tag=null; S.smart=true; S.q=""; $("#q").value=""; S.preset=null; S.type="all"; S.date=""; S.size=""; S.loc="all"; $("#date").value=""; $("#size").value=""; setMode("name"); syncUI(); search(); $("#q").focus(); }
+$("#optBtn").onclick = e => { e.stopPropagation(); $("#opts").classList.toggle("open"); };
+$("#opts").onclick = e => e.stopPropagation();
+$("#o_path").onchange = e => { S.in_path=e.target.checked; syncUI(); search(); };
+$("#o_sys").onchange = e => { S.hide_sys=e.target.checked; syncUI(); search(); };
+$("#o_del").onchange = e => { S.show_del=e.target.checked; syncUI(); search(); };
+document.addEventListener("click", () => { $("#opts").classList.remove("open"); hideMenu(); });
+$("#export").onclick = async () => { if(!view.length){ toast("Aktarılacak sonuç yok"); return; } const r = await api("/api/export", {rows:view}); toast("İndirilenler klasörüne kaydedildi ve açılıyor"); };
+$("#rescan").onclick = async () => { await api("/api/rescan"); toast("Bilgisayar yeniden taranıyor…"); status(); };
+
+/* ---------------- ekran gecmisi (Geri al) */
+const hist = []; let lastSnap = null, restoring = false;
+function snapshot(){ return {S: JSON.parse(JSON.stringify(S)), spacePath: S.preset==="space" ? spacePath : null, tlDay: S.preset==="timeline" ? tlDay : null, customLoc}; }
+function navNote(){
+  const sn = snapshot();
+  if(restoring || !lastSnap){ lastSnap = sn; return; }
+  const a = JSON.stringify({...lastSnap, S:{...lastSnap.S, q:"", smart:true}}), b = JSON.stringify({...sn, S:{...sn.S, q:"", smart:true}});
+  const qa = lastSnap.S.q||"", qb = sn.S.q||"";
+  if(a===b && qa===qb && lastSnap.S.smart===sn.S.smart) return;           // ayni ekran
+  if(a===b && qa && qb && (qb.startsWith(qa) || qa.startsWith(qb))){ lastSnap = sn; return; } // harf harf yaziliyor
+  hist.push(lastSnap); if(hist.length > 60) hist.shift();
+  lastSnap = sn; $("#back").disabled = false;
+}
+function goBack(){
+  const sn = hist.pop(); $("#back").disabled = !hist.length; if(!sn) return;
+  restoring = true;
+  Object.assign(S, JSON.parse(JSON.stringify(sn.S)));
+  if(sn.spacePath !== null) spacePath = sn.spacePath; else if(S.preset==="space") spacePath = null;
+  if(sn.tlDay) tlDay = sn.tlDay;
+  customLoc = sn.customLoc;
+  $("#q").value = S.q; $("#date").value = S.date; $("#size").value = S.size; setMode(S.mode);
+  $("#o_path").checked = S.in_path; $("#o_sys").checked = S.hide_sys; $("#o_del").checked = S.show_del;
+  syncUI(); lastSnap = sn; search(); restoring = false;
+}
+$("#back").onclick = goBack;
+
+/* ---------------- arama */
+async function search(){
+  const my = ++sid; selSet.clear(); cur=-1;
+  if(S.preset!=="space" && S.preset!=="timeline") navNote();
+  needles = (S.q||"").split(/\s+/).filter(w=>w && !/[*?]/.test(w)).map(norm);
+  const hasQ = S.q.trim() || S.type!=="all" || S.date || S.size || S.loc!=="all" || S.preset || S.tag;
+  $("#extra").classList.toggle("on", S.preset==="timeline" || S.preset==="compare"); $("#smart").classList.remove("on");
+  if(S.preset==="timeline"){ timelineLoad(my); return; }
+  if(S.preset==="compare"){ compareLoad(my); return; }
+  if(!hasQ){ rows=[]; view=[]; renderList(); showEmpty("start"); setCount(""); preview(null); prog(null); setCounts(null); return; }
+  if(S.preset==="space"){ spaceLoad(spacePath, my); return; }
+  setCount(S.preset==="opened" ? "Son açtığınız dosyalar getiriliyor…" : S.preset==="sources" ? "İndirdiğiniz dosyaların geldiği yerler okunuyor…" : S.preset==="cleanup" ? "Boş klasörler ve bozuk kısayollar aranıyor…" : S.preset==="dupes" ? "Kopya dosyalar aranıyor… (ilk seferde biraz sürebilir)" : "Aranıyor…");
+  if(S.preset==="dupes") prog(0.05);
+  if(S.preset==="similar"){ setCount("Benzer fotoğraflar aranıyor…"); prog(0.05); }
+  let res;
+  while(true){
+    try { res = await api("/api/search", {...S}, "search", 60000); } catch(e){ if(my===sid && e.message!=="iptal"){ setCount("Arama yapılamadı, tekrar deneyin ("+e.message+")"); } return; }
+    if(my!==sid) return;
+    if(!res.busy) break;
+    if(!rows.length || rows[0].grp===undefined){ rows=[]; view=[]; renderList(); }
+    showEmpty("simbusy"); prog(res.total ? Math.max(0.03, res.done/res.total) : 0.05);
+    setCount(res.total ? `Fotoğraflar inceleniyor… ${fmtNum(res.done)} / ${fmtNum(res.total)} — ilk seferde biraz sürer, sonra anında açılır` : "Fotoğraflar listeleniyor…");
+    await new Promise(r => setTimeout(r, 1500));
+    if(my!==sid) return;
+  }
+  if(res.smart || res.smart_failed) smartBanner(res);
+  if(res.hl) needles = res.hl;
+  if(res.job){ rows=[]; view=[]; renderList(); showEmpty("content"); prog(0); setCounts(null); pollJob(my, res.job, 0); return; }
+  prog(null);
+  if(res.smart || res.smart_failed) smartBanner(res);
+  if(res.smart_q !== undefined){ needles = res.smart_q.split(/\s+/).filter(w=>w && !/[*?]/.test(w)).map(norm); }
+  rows = res.rows; applySort(); renderList(true);
+  if(res.opened || res.dupes || res.special) setCounts(countsFromRows(rows)); else loadCounts(my);
+  lastSuggest = res.suggest || null;
+  if(res.special){ specialCount(res); return; }
+  clearTimeout(recentTimer);
+  if(rows.length && S.q.trim()) { const q=S.q, m=S.mode; recentTimer = setTimeout(() => { if(S.q===q) saveRecent(q, m); }, 1500); }
+  if(!rows.length){
+    const filt = S.q.trim() || S.type!=="all" || S.date || S.size || S.loc!=="all";
+    const k = res.similar ? "nosimilar" : res.dupes ? "nodupes" : (!filt && {starred:"nostar", unsaved:"nounsaved", deleted:"nodeleted", recent:"norecent", downloads:"nodl", big:"nobig", oldbig:"nooldbig"}[S.preset]) || "none";
+    showEmpty(k); setCount("Sonuç yok"); return; }
+  if(res.similar){
+    const groups = new Set(rows.map(r=>r.grp)).size, waste = [...new Map(rows.map(r=>[r.grp, r.waste])).values()].reduce((a,b)=>a+b,0);
+    setCount(`${fmtNum(groups)} grup benzer fotoğraf (${fmtNum(res.summary.images)} fotoğrafa bakıldı) · her grupta en büyüğü kalırsa ${fmtSize(waste)} yer açılır`);
+    return;
+  }
+  if(res.dupes){
+    const groups = new Set(rows.map(r=>r.grp)).size, waste = [...new Map(rows.map(r=>[r.grp, r.waste])).values()].reduce((a,b)=>a+b,0);
+    setCount(`${fmtNum(groups)} dosyanın kopyası var · toplam ${fmtSize(waste)} fazladan yer` + (res.partial ? " · (ilk tarama: tekrar açınca daha fazlası bulunur)" : ""));
+    return;
+  }
+  const dels = rows.filter(r=>r.del).length;
+  let txt = `${fmtNum(rows.length)} sonuç` + (res.more ? ` (ilk ${fmtNum(rows.length)} gösteriliyor — aramayı daraltın)` : "");
+  if(res.opened) txt = `Son açtığınız ${fmtNum(rows.length)} dosya ve klasör`;
+  else if(dels) txt += ` · ${fmtNum(dels)} tanesi çöp kutusunda`;
+  setCount(txt);
+}
+async function pollJob(my, id, offset){
+  while(my===sid){
+    let r; try { r = await api("/api/job", {id, offset}, "job", 20000); } catch(e){ if(e.message==="iptal") return; await new Promise(res=>setTimeout(res, 1000)); continue; }
+    if(my!==sid) return;
+    if(r.rows.length){
+      const first = !rows.length; rows = rows.concat(r.rows); offset += r.rows.length;
+      if($("#sort").value){ const st=$("#list").scrollTop; applySort(); renderList(true); $("#list").scrollTop=st; }
+      else { view = rows.slice(); $("#empty").style.display="none"; if(rendered < PAGE) more(); if(first) select(0, true); }
+    }
+    prog(r.total ? r.i/r.total : 0);
+    setCount(`${fmtNum(rows.length)} belgede geçiyor · ${fmtNum(r.i)} / ${fmtNum(r.total)} belgeye bakıldı`);
+    if(r.done){ prog(null);
+      if(!rows.length){ showEmpty("nocontent"); setCount(`${fmtNum(r.total)} belgeye bakıldı, hiçbirinde geçmiyor`); }
+      else { setCount(`${fmtNum(rows.length)} belgede “${S.q.trim()}” geçiyor`); saveRecent(S.q, "content"); }
+      return; }
+    await new Promise(res=>setTimeout(res, 250));
+  }
+}
+function prog(v){ const p=$("#sprog"); if(v===null){ p.style.visibility="hidden"; return; } p.style.visibility="visible"; p.firstElementChild.style.width=(v*100).toFixed(1)+"%"; }
+function setCount(t){ $("#count").textContent = t; }
+function applySort(){
+  const s = $("#sort").value; view = rows.slice();
+  if(rows.length && rows[0].grp !== undefined) return; // kopya gruplari kendi sirasinda kalsin
+  const by = {new:(a,b)=>(b.mtime||0)-(a.mtime||0), old:(a,b)=>(a.mtime||0)-(b.mtime||0),
+    az:(a,b)=>a.name.localeCompare(b.name,"tr"), big:(a,b)=>(b.size||0)-(a.size||0)}[s];
+  if(by) view.sort(by);
+}
+
+/* ---------------- ozel gorunumler: kaybolanlar, indirme kaynaklari, temizlik, karsilastirma */
+let lastSuggest = null;
+function specialCount(res){
+  const s = res.summary || {};
+  if(res.special==="reminders"){ if(!rows.length) showEmpty("norem"); setCount(rows.length ? `${fmtNum(s.n)} hatırlatma` + (s.due ? ` · ${fmtNum(s.due)} tanesinin zamanı geldi` : "") + " — işiniz bitince sağdan “Tamamlandı” deyin" : "Hatırlatma yok"); return; }
+  if(res.special==="notes"){ if(!rows.length) showEmpty("nonotes"); setCount(rows.length ? `Not yazdığınız ${fmtNum(rows.length)} dosya — en son not yazılan üstte` : "Henüz not yok"); return; }
+  if(res.special==="frequent"){ if(!rows.length) showEmpty("nofreq"); setCount(rows.length ? `Neredeydi'den en çok açtığınız ${fmtNum(rows.length)} dosya` : "Henüz bir şey açmadınız"); return; }
+  if(!rows.length){ showEmpty({gone:"nogone", sources:"nosources", cleanup:"noclean", compare:"nocompare"}[res.special]); }
+  if(res.special==="gone") setCount(rows.length ? `${fmtNum(s.moved)} dosyanın yeni yerini buldum · ${fmtNum(s.lost)} dosya bulunamadı` : "Kaybolan dosya yok");
+  if(res.special==="sources") setCount(rows.length ? `${fmtNum(s.files)} dosya · ${fmtNum(s.sites)} farklı yerden indirilmiş (İndirilenler, Masaüstü, Belgeler)` : "Kaynak bilgisi olan dosya yok");
+  if(res.special==="cleanup") setCount(rows.length ? [s.temp?`${fmtNum(s.temp)} eski geçici dosya (${fmtSize(s.temp_size)})`:"", s.broken?`${fmtNum(s.broken)} bozuk kısayol`:"", s.empty?`${fmtNum(s.empty)} boş klasör`:""].filter(Boolean).join(" · ") + " — grubun “Hepsini seç”iyle seçip çöpe atın (geri alınabilir; yer açmak için sonra Geri Dönüşüm Kutusu'nu boşaltın)" : "Temizlenecek bir şey yok");
+}
+
+let cmpA = localStorage.getItem("nd_cmpA") || "", cmpB = localStorage.getItem("nd_cmpB") || "", cmpRes = null;
+function compareLoad(my){
+  setCounts(null); rows=[]; view=[]; renderList(); preview(null); prog(null);
+  const nm = p => p ? esc(p.split("\\").filter(Boolean).pop() || p) : "Seçmek için tıklayın";
+  $("#extra").innerHTML = `<div class="cmp">
+    <div class="cmpbox" id="cmpA" title="${esc(cmpA)}">Asıl klasör<b>${nm(cmpA)}</b>${cmpA?`<small>${esc(cmpA)}</small>`:""}</div>
+    <div style="color:var(--muted);font-size:18px">⇄</div>
+    <div class="cmpbox" id="cmpB" title="${esc(cmpB)}">Yedek / diğer klasör (USB, harici disk…)<b>${nm(cmpB)}</b>${cmpB?`<small>${esc(cmpB)}</small>`:""}</div>
+    <button class="btn pri" id="cmpGo" ${cmpA&&cmpB?"":"disabled"}>${svg("compare")}Karşılaştır</button></div>
+    <div class="cmpsum" id="cmpSum"></div>`;
+  const pick = async (which) => {
+    toast("Klasör seçme penceresi açılıyor…");
+    let r; try { r = await api("/api/pickfolder", {title: which==="A" ? "Asıl klasörü seçin (ör. Belgeler)" : "Yedek klasörü seçin (ör. USB bellekteki yedek)"}, "pick", 600000); } catch(e){ return; }
+    if(!r.path) return;
+    if(which==="A"){ cmpA = r.path; localStorage.setItem("nd_cmpA", cmpA); } else { cmpB = r.path; localStorage.setItem("nd_cmpB", cmpB); }
+    compareLoad(); };
+  $("#cmpA").onclick = () => pick("A"); $("#cmpB").onclick = () => pick("B");
+  $("#cmpGo").onclick = () => compareRun();
+  if(cmpRes && cmpRes.a===cmpA && cmpRes.b===cmpB) compareShow(cmpRes.res);
+  else { showEmpty("compare"); setCount(cmpA&&cmpB ? "“Karşılaştır”a basın" : "İki klasör seçin: hangi dosyalar yedekte yok, hangileri değişmiş, görün"); }
+}
+async function compareRun(){
+  const my = ++sid; setCount("İki klasör karşılaştırılıyor… (büyük klasörlerde biraz sürebilir)"); prog(0.3);
+  $("#cmpGo").disabled = true;
+  let res; try { res = await api("/api/compare", {a:cmpA, b:cmpB}, "search", 120000); } catch(e){ prog(null); if(e.message!=="iptal") setCount("Karşılaştırılamadı: "+e.message); return; }
+  finally { const g=$("#cmpGo"); if(g) g.disabled=false; }
+  prog(null); if(my!==sid) return;
+  if(res.error){ setCount(res.error); toast(res.error); return; }
+  cmpRes = {a:cmpA, b:cmpB, res}; compareShow(res);
+}
+function compareShow(res){
+  const s = res.summary;
+  rows = res.rows; applySort(); renderList(true); setCounts(countsFromRows(rows));
+  $("#cmpSum").innerHTML = `<span class="${s.missing?"bad":""}">Yedekte olmayan: <b>${fmtNum(s.missing)}</b>${s.missing?` (${fmtSize(s.missing_size)})`:""}</span>
+    <span class="${s.changed?"bad":""}">Değişmiş: <b>${fmtNum(s.changed)}</b></span><span>Aynı: <b>${fmtNum(s.same)}</b></span>
+    ${s.elsewhere?`<span>Yedekte başka klasörde: <b>${fmtNum(s.elsewhere)}</b></span>`:""}<span>Sadece yedekte: <b>${fmtNum(s.only_b)}</b></span>
+    ${s.missing||s.changed?`<button class="btn pri" id="doBackup" title="Eksik dosyaları yedeğe kopyalar, yedektekinden yeni olanları günceller; hiçbir şey silinmez">${svg("backup")}Yedeği tamamla</button>`:""}`;
+  const db = $("#doBackup"); if(db) db.onclick = () => backupRun(s);
+  if(!rows.length){ showEmpty("cmpok"); setCount(`Tamamı yedekte: ${fmtNum(s.a)} dosyanın hepsi diğer klasörde de var`); return; }
+  setCount(`${fmtNum(s.a)} dosya ile ${fmtNum(s.b)} dosya karşılaştırıldı` + (res.partial ? " · (çok büyük: bir kısmına bakıldı)" : "") + (s.missing || s.changed ? " · “Yedeği tamamla” ile eksikleri tek seferde kopyalayın" : " · asıl klasördeki her şey yedekte"));
+}
+
+function backupRun(s){
+  modal("Yedek tamamlansın mı?", `<div class="note">${svg("backup")}<span><b>${fmtNum(s.missing)}</b> eksik dosya (${fmtSize(s.missing_size)}) yedeğe aynı klasör düzeniyle kopyalanacak; asıl klasörde daha yeni olan değişmiş dosyaların yedekteki eski kopyası güncellenecek.<br><br>Yedekte fazladan olan dosyalara dokunulmaz, <b>hiçbir şey silinmez</b>. Asıl klasör değişmez.</span></div>
+    <div class="lst">Asıl: ${esc(cmpA)}<br>Yedek: ${esc(cmpB)}</div>`, [["Vazgeç",""],["Kopyalamaya başla","pri"]], async i => {
+    if(i!==1) return;
+    let j; try { j = await api("/api/backup", {a:cmpA, b:cmpB}, null, 30000); } catch(e){ toast("Başlatılamadı: " + e.message); return; }
+    if(j.error){ toast(j.error); return; }
+    const my = sid; const bt = $("#doBackup"); if(bt) bt.disabled = true;
+    while(true){
+      await new Promise(r => setTimeout(r, 1000));
+      try { j = await api("/api/backupstat", {}, "bstat", 10000); } catch(e){ continue; }
+      if(my===sid){
+        if(j.phase==="list") { setCount("Yedek hazırlanıyor: klasörler okunuyor…"); prog(0.03); }
+        else { setCount(`Yedekleniyor… ${fmtNum(j.done)} / ${fmtNum(j.total)} dosya · ${fmtSize(j.bytes)} / ${fmtSize(j.total_bytes)}`); prog(j.total_bytes ? Math.max(0.03, j.bytes/j.total_bytes) : 0.5); }
+      }
+      if(!j.running) break;
+    }
+    prog(null);
+    toast(`Yedek tamamlandı: ${fmtNum(j.copied)} dosya kopyalandı, ${fmtNum(j.updated)} dosya güncellendi`);
+    if(j.errors.length) modal("Bazı dosyalar kopyalanamadı", `<div class="lst">${j.errors.map(esc).join("<br>")}</div>`, [["Tamam","pri"]]);
+    if(S.preset==="compare" && my===sid) compareRun();
+  });
+}
+
+/* ---------------- akilli arama: neyin anlasildigini goster */
+function smartBanner(res){
+  const B = $("#smart");
+  if(res.smart){
+    B.innerHTML = `${svg("search")}Şöyle anladım: ${res.smart.map(l=>`<span class="tag">${esc(l)}</span>`).join(" ")}${res.smart_q?` + “${esc(res.smart_q)}”`:""} <button id="literal">Yazdığımı kelime olarak ara</button>`;
+    $("#literal").onclick = () => { S.smart = false; search(); };
+  } else {
+    B.innerHTML = `${svg("search")}“${res.smart_failed.join(", ")}” olarak bulunamadı; yazdıklarınız dosya adında arandı.`;
+  }
+  B.classList.add("on");
+}
+
+/* ---------------- zaman tuneli: hangi gun ne uzerinde calistim */
+let tlDays = {}, tlDay = null;
+const TR_DAYS = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+const TR_MON = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+async function timelineLoad(my){
+  setCounts(null); setCount("Etkinlik hesaplanıyor…");
+  try { tlDays = (await api("/api/activity", {}, "activity", 30000)).days || {}; } catch(e){ return; }
+  if(my!==sid) return;
+  if(!tlDay){ const today = ymd(new Date()); tlDay = tlDays[today] ? today : (Object.keys(tlDays).sort().pop() || today); }
+  drawHeat(); timelineDay(tlDay, my);
+}
+function drawHeat(){
+  const E = $("#extra"), today = new Date(); today.setHours(0,0,0,0);
+  const start = new Date(today); start.setDate(start.getDate() - 7*12 - ((today.getDay()+6)%7)); // 13 hafta, pazartesiden
+  const vals = Object.values(tlDays).sort((a,b)=>a-b), q = p => vals.length ? vals[Math.min(vals.length-1, Math.floor(vals.length*p))] : 1;
+  const t1=q(.25), t2=q(.5), t3=q(.8);
+  let cells = "", months = "", lastM = -1;
+  for(let w=0; w<13; w++){
+    const wd = new Date(start); wd.setDate(start.getDate()+w*7);
+    months += `<span style="width:16px;display:inline-block">${wd.getMonth()!==lastM ? TR_MON[wd.getMonth()].slice(0,3) : ""}</span>`; lastM = wd.getMonth();
+    for(let d=0; d<7; d++){
+      const dt = new Date(start); dt.setDate(start.getDate()+w*7+d); const k = ymd(dt), n = tlDays[k]||0;
+      const lv = n===0?"":n<=t1?"l1":n<=t2?"l2":n<=t3?"l3":"l4";
+      cells += `<div class="hc ${lv}${k===tlDay?" sel":""}${dt>today?" fut":""}" data-day="${k}" title="${dt.getDate()} ${TR_MON[dt.getMonth()]} ${TR_DAYS[dt.getDay()]} · ${n} dosya"></div>`;
+    }
+  }
+  const sel = new Date(tlDay+"T00:00:00"), n = tlDays[tlDay]||0;
+  E.innerHTML = `<div class="heat"><div><div class="hmonths">${months}</div><div style="display:flex;gap:6px"><div class="hdays"><span>Pzt</span><span></span><span>Çar</span><span></span><span>Cum</span><span></span><span>Paz</span></div><div class="hgrid">${cells}</div></div></div>
+    <div class="hinfo"><b>${sel.getDate()} ${TR_MON[sel.getMonth()]} ${sel.getFullYear()}, ${TR_DAYS[sel.getDay()]}</b>${fmtNum(n)} dosya değiştirildi.<br>Koyu kareler yoğun çalıştığınız günler. Bir güne tıklayın.
+    <div style="display:flex;gap:6px"><button class="btn" id="tlPrev">‹ Önceki gün</button><button class="btn" id="tlNext">Sonraki gün ›</button></div></div></div>`;
+  E.querySelectorAll(".hc").forEach(c => c.onclick = () => { tlDay = c.dataset.day; drawHeat(); timelineDay(tlDay); });
+  const shift = k => { const d = new Date(tlDay+"T00:00:00"); d.setDate(d.getDate()+k); if(d>new Date()) return; tlDay = ymd(d); drawHeat(); timelineDay(tlDay); };
+  $("#tlPrev").onclick = () => shift(-1); $("#tlNext").onclick = () => shift(1);
+}
+async function timelineDay(day, my){
+  my = my || ++sid; selSet.clear(); cur=-1; navNote();
+  let res; try { res = await api("/api/search", {...S, preset:"day", day, q:""}, "search", 30000); } catch(e){ return; }
+  if(my!==sid) return;
+  rows = res.rows; applySort(); renderList(true); setCounts(countsFromRows(rows));
+  if(!rows.length){ showEmpty("noday"); preview(null); setCount("Bu gün değiştirilen dosya yok"); return; }
+  setCount(`${fmtNum(rows.length)} dosya · saat saat, en yeni üstte`);
+}
+
+/* ---------------- yildiz ve etiketler */
+async function loadTags(){
+  let t; try { t = await api("/api/tags", {}, "tags", 15000); } catch(_){ return; }
+  const list = t.tags || [];
+  $("#tagsH").style.display = list.length ? "" : "none";
+  $("#tagnav").innerHTML = list.map(([name,n]) => `<button data-tag="${esc(name)}">${svg("tag")}<span class="lbl">${esc(name)}</span><span class="unpin" style="opacity:.6">${n}</span></button>`).join("");
+  window.__allTags = list.map(x=>x[0]);
+  syncUI();
+}
+$("#tagnav").onclick = e => { const b=e.target.closest("button"); if(!b) return; S.tag = b.dataset.tag; S.preset=null; S.q=""; $("#q").value=""; S.type="all"; S.loc="all"; $("#extra").classList.remove("on"); syncUI(); search(); };
+function refreshRow(r){
+  const i = view.indexOf(r); if(i<0) return;
+  const el = $(`#list .row[data-i="${i}"]`); if(!el) return;
+  const tmp = document.createElement("div"); tmp.innerHTML = rowHTML(r, i).replace(/^<div class="grph[^]*?<\/div>/, "");
+  const nw = tmp.querySelector(".row"); if(nw) el.replaceWith(nw);
+}
+async function saveMark(r, patch){
+  const res = await api("/api/mark", {path:r.path, ...patch}, null, 15000);
+  r.star = res.star; r.tags = res.tags; refreshRow(r); loadTags(); return res;
+}
+async function toggleStar(r){
+  const res = await saveMark(r, {star: !r.star});
+  const b = $("#pvStar"); if(b){ b.classList.toggle("on", res.star); b.title = res.star ? "Yıldızı kaldır" : "Yıldızla"; }
+  toast(res.star ? "Yıldızlandı — sol menüde “Yıldızlılar”da" : "Yıldız kaldırıldı", () => toggleStar(r));
+}
+function renderTags(r){
+  const box = $("#pvTags"); if(!box) return;
+  box.innerHTML = (r.tags||[]).map(t=>`<span class="tag">${svg("tag")}${esc(t)}<i data-rm="${esc(t)}" title="Etiketi kaldır">×</i></span>`).join("")
+    + `<button class="tagadd" id="tagAdd">+ Etiket</button>`;
+  box.querySelectorAll("[data-rm]").forEach(x => x.onclick = async () => { const before = (r.tags||[]).slice();
+    await saveMark(r, {tags:before.filter(t=>t!==x.dataset.rm)}); renderTags(r);
+    toast(`“${x.dataset.rm}” etiketi kaldırıldı`, async () => { await saveMark(r, {tags:before}); renderTags(r); }); });
+  $("#tagAdd").onclick = () => {
+    const all = (window.__allTags||[]).filter(t=>!(r.tags||[]).includes(t));
+    $("#tagAdd").outerHTML = `<input class="taginp" id="tagInp" list="tagList" placeholder="ör. Vergi, Proje…"><datalist id="tagList">${all.map(t=>`<option value="${esc(t)}">`).join("")}</datalist>`;
+    const inp = $("#tagInp"); inp.focus();
+    let fin = false;
+    const done = async ok => { if(fin) return; fin = true; const v = inp.value.trim(); const before = (r.tags||[]).slice();
+      if(ok && v){ await saveMark(r, {tags:[...before, v]}); toast(`“${v}” etiketi eklendi`, async () => { await saveMark(r, {tags:before}); renderTags(r); }); } renderTags(r); };
+    inp.onkeydown = e => { e.stopPropagation(); if(e.key==="Enter") done(true); if(e.key==="Escape") done(false); };
+    inp.onblur = () => done(true);
+  };
+}
+
+/* ---------------- disk alani: hangi klasor ne kadar yer kapliyor */
+let spacePath = null, spaceData = null;
+async function spaceLoad(path, my){
+  my = my || ++sid; spacePath = path; navNote(); setCounts(null); prog(0.1);
+  setCount("Hesaplanıyor…");
+  let d; try { d = await api("/api/space", {path}, "search", 60000); } catch(e){ prog(null); if(e.message!=="iptal") setCount("Hesaplanamadı: "+e.message); return; }
+  if(my!==sid) return; prog(null); spaceData = d;
+  rows = []; view = []; rendered = 0; cur = -1; selSet.clear();
+  const L = $("#list"); L.innerHTML = ""; L.scrollTop = 0; $("#empty").style.display = "none";
+  const parts = d.path ? d.path.replace(/\\$/,"").split("\\") : [];
+  let acc = "", crumbs = `<button data-sp="">Bilgisayar</button>`;
+  parts.forEach((pt,i) => { acc += pt + "\\"; crumbs += ` › ` + (i===parts.length-1 ? `<b>${esc(pt)}</b>` : `<button data-sp="${esc(acc)}">${esc(pt)}</button>`); });
+  const max = Math.max(1, ...d.items.map(x=>x.size||0));
+  const html = d.items.map((x,i) => {
+    let pct, cls = "", sub;
+    if(x.drive){ pct = x.size/x.total*100; cls = pct>90?"bad":pct>75?"warn":""; sub = `${fmtSize(x.free)} boş · toplam ${fmtSize(x.total)}`; }
+    else { pct = (x.size||0)/max*100; sub = x.dir ? (x.files!=null ? `${fmtNum(x.files)} dosya` : "Klasör") : "Dosya"; }
+    const b = x.dir ? (x.drive ? `<div class="badge k-app">${svg("drive")}</div>` : `<div class="badge k-dir">${svg("folder")}</div>`)
+                    : badge({kind: KIND_JS(x.name), ext: (x.name.split(".").pop()||"").toLowerCase(), size: 1e9, path: x.path});
+    return `<div class="srow" data-si="${i}">${b}<div style="min-width:0"><div class="nm">${esc(x.name)}</div><div class="sub">${sub}</div></div>
+      <div class="sbar ${cls}"><i style="width:${Math.max(1,pct).toFixed(1)}%"></i></div><div class="sz">${fmtSize(x.size)}</div></div>`;
+  }).join("");
+  L.innerHTML = `<div class="crumb">${d.parent!==undefined || d.path ? `<button data-sp="${esc(d.parent||"")}">‹ Geri</button><span>·</span>` : ""}${crumbs}</div>` + (html || `<div class="note" style="margin:10px">Bu klasörde taranmış dosya yok.</div>`);
+  if(d.path) setCount(`${esc(parts[parts.length-1]||d.path)} · ${fmtSize(d.total)} · ${fmtNum(d.count)} öğe` + (d.path.length<=3 ? " · (Windows klasörü ve sistem dosyaları sayılmaz)" : ""));
+  else setCount("Disklerin doluluğu ve klasörlerinizin boyutu — ayrıntı için tıklayın");
+  spacePreview(null);
+}
+const KIND_JS = name => { const e=(name.split(".").pop()||"").toLowerCase(); return ({pdf:"pdf",doc:"word",docx:"word",xls:"excel",xlsx:"excel",csv:"excel",ppt:"ppt",pptx:"ppt",jpg:"img",jpeg:"img",png:"img",gif:"img",mp4:"video",mov:"video",avi:"video",mkv:"video",mp3:"audio",wav:"audio",zip:"zip",rar:"zip","7z":"zip",iso:"zip",exe:"app",msi:"app",txt:"text"})[e] || "file"; };
+function spacePreview(x){
+  const P = $("#pv");
+  if(!x){
+    const d = spaceData || {};
+    P.innerHTML = `<div class="pvh"><div class="badge k-app" style="width:48px;height:48px">${svg("pie")}</div><h3>Disk alanı</h3>
+      <div class="kv">${d.path?`<span>Klasör</span><span>${esc(d.path)}</span><span>Toplam</span><span>${fmtSize(d.total)}</span>`:"<span>Bilgi</span><span>Bir diske ya da klasöre tıklayarak içine girin; en çok yer kaplayanlar en üstte.</span>"}</div>
+      ${d.path?`<div class="acts"><button class="btn pri" id="spOpen">${svg("folder")}Klasörü aç</button></div>`:""}</div>
+      ${d.types && d.types.length ? `<div class="types">${(() => { const mx = Math.max(1, ...d.types.map(t=>t[1])); const C = Object.fromEntries(TYPES.map(t=>[t[0], t[2]]));
+          const L = Object.fromEntries(TYPES.map(t=>[t[0], t[1]])); return d.types.slice(0,9).map(([k,sz,n]) => `<div class="tr" title="${fmtNum(n)} dosya"><span>${esc(L[k]||"Diğer")}</span><div class="tb"><i style="width:${Math.max(2,sz/mx*100).toFixed(1)}%;background:${C[k]||"#98a2b3"}"></i></div><span>${fmtSize(sz)}</span></div>`).join(""); })()}</div>` : ""}
+      <div class="pvb"><div class="note">${svg("big")}Yer açmak için: büyük klasörlere girin, gereksiz dosyayı seçip “Çöpe at” deyin. Çöpe atılanlar Geri Dönüşüm Kutusu'ndan geri alınabilir.</div></div>`;
+    const o = $("#spOpen"); if(o) o.onclick = () => api("/api/open", {paths:[d.path]});
+    return;
+  }
+  const r = {path:x.path, name:x.name, dir:false, size:x.size, ext:(x.name.split(".").pop()||"").toLowerCase(), kind:KIND_JS(x.name), folder:spaceData.path, del:false};
+  view = [r]; selSet = new Set([0]); cur = 0; preview(r);
+}
+$("#list").addEventListener("click", e => {
+  const c = e.target.closest("[data-sp]"); if(c){ spaceLoad(c.dataset.sp || null); return; }
+  const sr = e.target.closest(".srow"); if(!sr) return;
+  const x = spaceData.items[+sr.dataset.si];
+  document.querySelectorAll("#list .srow").forEach(el=>el.classList.toggle("sel", el===sr));
+  if(x.dir) spaceLoad(x.path); else spacePreview(x);
+});
+
+/* ---------------- liste */
+const PAGE = 150;
+function renderList(reset){
+  const L = $("#list");
+  if(reset!==false){ thumbQ.length = 0; L.querySelectorAll("img[src]").forEach(i => i.removeAttribute("src")); L.innerHTML=""; rendered=0; L.scrollTop=0; }
+  if(view.length) $("#empty").style.display="none";
+  more();
+  if(reset && view.length && cur<0) { select(0, true); }
+}
+function rowHTML(r, i){
+  const when = fmtTime(r.mtime), size = r.dir ? "" : fmtSize(r.size);
+  let loc = r.del ? `<span class="pill">Çöp kutusunda</span>${esc(r.folder)}` : esc(r.folder);
+  const nameWords = S.mode==="name" ? needles : [];
+  let head = "";
+  if(r.grp !== undefined){
+    loc = (r.newest ? `<span class="pill ok">En yeni</span>` : `<span class="pill gray">Kopya</span>`) + esc(r.folder);
+    if(r.sim) loc = (r.newest ? `<span class="pill ok">En büyük</span>` : `<span class="pill gray">Benzer</span>`) + esc(r.folder);
+    if(i===0 || view[i-1].grp !== r.grp) head = r.sim
+      ? `<div class="grph withbtn"><b>${fmtNum(r.grpn)} benzer fotoğraf</b> · ${fmtSize(r.waste)} fazladan yer<span class="gsp"></span><button class="gbtn" data-g="${r.grp}" title="En büyük (en kaliteli) olan kalır, diğerleri Geri Dönüşüm Kutusu'na gider — önce önizlemeden bakın">Diğerlerini çöpe at</button></div>`
+      : `<div class="grph withbtn"><b>${fmtNum(r.grpn)} aynı dosya</b> · ${fmtSize(r.waste)} fazladan yer<span class="gsp"></span><button class="gbtn" data-g="${r.grp}" title="En yeni kopya kalır, diğerleri Geri Dönüşüm Kutusu'na gider">Kopyaları çöpe at</button></div>`;
+  }
+  if(r.hdr && (i===0 || view[i-1].hdr !== r.hdr)) head = r.grpsel
+    ? `<div class="grph withbtn"><b>${esc(r.hdr)}</b><span class="gsp"></span><button class="gbtn sel" data-gh="${i}" title="Bu gruptaki hepsini seç; sonra sağdan çöpe atabilir ya da kopyalayabilirsiniz">Hepsini seç</button></div>`
+    : `<div class="grph"><b>${esc(r.hdr)}</b></div>`;
+  if(r.was) loc = `<span class="pill ok">${r.renamed?"Adı değişmiş":"Taşınmış"}</span>${esc(r.folder)} <span style="opacity:.7">· eskiden: ${esc(r.was)}${r.renamed?" / "+esc(r.was_name):""}</span>`;
+  if(r.lost) loc = `<span class="pill">Kayıp · ${fmtTime(r.gone_t)}</span>son görüldüğü yer: ${esc(r.folder)}`;
+  if(r.target) loc = `<span class="pill">Bozuk</span>gösterdiği yer: ${esc(r.target)}`;
+  if(r.note) loc = `<span class="pill">${esc(r.note)}</span>${esc(r.folder)}`;
+  if(r.due) loc = `<span class="remi${r.due*1000<=Date.now()?" late":""}">⏰ ${fmtDue(r.due)}${r.rtext?": "+esc(r.rtext):""}</span> · ${loc}`;
+  if(r.unote) loc = `<span class="unotei">${r.by_note?"Notunda geçiyor":"Not"}: ${hl(r.unote, nameWords)}</span> · ${loc}`;
+  return head + `<div class="row${r.del?" del":""}${selSet.has(i)?" sel":""}" data-i="${i}">${badge(r)}
+    <div style="min-width:0"><div class="nm">${r.star?`<span class="st">★</span>`:""}${hl(r.name, nameWords)}${(r.tags||[]).slice(0,3).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div><div class="sub" title="${esc(r.del?r.orig:r.path)}">${loc}</div></div>
+    <div class="mt"><b>${when}</b>${size}</div></div>`;
+}
+function more(){
+  const L=$("#list"); if(rendered>=view.length) return;
+  const end=Math.min(view.length, rendered+PAGE); let h="";
+  for(let i=rendered;i<end;i++) h+=rowHTML(view[i], i);
+  L.insertAdjacentHTML("beforeend", h); rendered=end;
+  L.querySelectorAll("img[data-src]:not([data-q])").forEach(img => { img.dataset.q = 1; thumbIO.observe(img); });
+}
+/* kucuk resimler: gorunur olanlar, ayni anda en fazla 3 tane (aramalar beklemesin) */
+const thumbQ = []; let thumbBusy = 0;
+const thumbIO = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ thumbIO.unobserve(e.target); thumbQ.push(e.target); pumpThumbs(); } }),
+  {root: document.getElementById("list"), rootMargin: "150px"});
+function pumpThumbs(){
+  while(thumbBusy < 3 && thumbQ.length){
+    const img = thumbQ.shift(); if(!img.isConnected) continue;
+    thumbBusy++; let fin = false; const done = () => { if(fin) return; fin = true; thumbBusy--; pumpThumbs(); };
+    img.onload = () => { img.style.opacity = 1; img.previousElementSibling && img.previousElementSibling.remove(); done(); };
+    img.onerror = () => { img.remove(); done(); };
+    setTimeout(done, 8000);
+    img.src = img.dataset.src; img.removeAttribute("data-src");
+  }
+}
+$("#list").addEventListener("scroll", e => { const L=e.target; if(L.scrollTop+L.clientHeight > L.scrollHeight-400) more(); });
+$("#list").addEventListener("click", e => { const r=e.target.closest(".row"); if(!r) return; const i=+r.dataset.i;
+  if(e.ctrlKey){ selSet.has(i)?selSet.delete(i):selSet.add(i); cur=i; paintSel(); showPreview(); }
+  else if(e.shiftKey && cur>=0){ const [a,b]=[Math.min(cur,i),Math.max(cur,i)]; for(let k=a;k<=b;k++) selSet.add(k); paintSel(); showPreview(); }
+  else select(i); });
+$("#list").addEventListener("click", e => {
+  const gh = e.target.closest("[data-gh]");
+  if(gh){ e.stopPropagation(); const h = view[+gh.dataset.gh].hdr; selSet = new Set(); view.forEach((r,i)=>{ if(r.hdr===h) selSet.add(i); });
+    while(rendered < view.length) more(); cur = +gh.dataset.gh; paintSel(); showPreview(); toast(`${fmtNum(selSet.size)} öğe seçildi`); return; }
+  const g = e.target.closest(".gbtn"); if(!g) return; e.stopPropagation();
+  const gr = rows.filter(r => r.grp === +g.dataset.g);
+  trash(gr.filter(r => !r.newest), gr[0] && gr[0].sim ? "Grubun en büyük (en kaliteli) fotoğrafı yerinde kalır." : "En yeni kopya yerinde kalır.");
+}, true);
+$("#list").addEventListener("dblclick", e => { const r=e.target.closest(".row"); if(r) openSel(); });
+$("#list").addEventListener("contextmenu", e => { e.preventDefault(); const r=e.target.closest(".row"); if(!r) return; const i=+r.dataset.i; if(!selSet.has(i)) select(i); showMenu(e.clientX, e.clientY); });
+$("#list").addEventListener("keydown", e => {
+  if(!view.length) return;
+  if(e.key==="ArrowDown"){ e.preventDefault(); select(Math.min(view.length-1, cur+1)); }
+  else if(e.key==="ArrowUp"){ e.preventDefault(); if(cur<=0){ $("#q").focus(); return;} select(cur-1); }
+  else if(e.key==="PageDown"){ e.preventDefault(); select(Math.min(view.length-1, cur+12)); }
+  else if(e.key==="PageUp"){ e.preventDefault(); select(Math.max(0, cur-12)); }
+  else if(e.key==="Enter"){ openSel(); }
+  else if(e.key==="c" && e.ctrlKey){ copyPaths(); }
+  else if(e.key==="a" && e.ctrlKey){ e.preventDefault(); view.forEach((_,i)=>selSet.add(i)); while(rendered<view.length) more(); paintSel(); showPreview(); }
+});
+function select(i, quiet){
+  if(i<0||i>=view.length) return; while(i>=rendered) more();
+  selSet = new Set([i]); cur=i; paintSel();
+  const el = $(`#list .row[data-i="${i}"]`); if(el && !quiet) el.scrollIntoView({block:"nearest"});
+  showPreview();
+}
+function paintSel(){ document.querySelectorAll("#list .row").forEach(el=>el.classList.toggle("sel", selSet.has(+el.dataset.i))); }
+const selected = () => [...selSet].sort((a,b)=>a-b).map(i=>view[i]).filter(Boolean);
+
+const HELP = `<div class="help"><b>Arama ipuçları</b> (tıklayıp deneyin)<br>
+  <code>fatura -taslak</code> “taslak” geçmeyenler &nbsp; <code>teklif | sözleşme</code> ikisinden biri<br>
+  <code>"proje yönetimi"</code> tam bu ifade &nbsp; <code>uz:pdf,docx</code> sadece bu uzantılar<br>
+  <code>boyut:>10mb</code> 10 MB'tan büyük &nbsp; <code>boyut:1mb-50mb</code> arası &nbsp; <code>klasör:muhasebe rapor</code> klasör adında geçen</div>`;
+function showEmpty(kind){
+  const E=$("#empty"); E.style.display="flex";
+  // ust panel (zaman tuneli takvimi, klasor karsilastirma) aciksa mesaj onun ALTINDA baslasin;
+  // yoksa mesaj katmani takvimin ustunu kapatip tiklamalari yutuyordu (pencere donmus gibi gorunuyordu)
+  const X = $("#extra"); E.style.top = (X.classList.contains("on") ? X.offsetHeight : 0) + "px";
+  const tips = `<div class="tips">
+    <div class="tip" data-a="opened"><b>${svg("clock")}Son açtıklarım</b><span>Dün açtığım o dosya neydi?</span></div>
+    <div class="tip" data-a="content"><b>${svg("inside")}İçinde ara</b><span>Adını değil, içindeki bir kelimeyi hatırlıyorum</span></div>
+    <div class="tip" data-a="deleted"><b>${svg("bin")}Silinenler</b><span>Yanlışlıkla sildiğim dosyayı geri getir</span></div></div>`;
+  const M = {
+    start:[ "search","Ne arıyorsunuz?","Dosya veya klasör adından bir parça yazın. Kelime sırası, büyük-küçük harf ve Türkçe karakterler önemli değil.", tips],
+    none:["search","Hiçbir şey bulunamadı","Şunları deneyebilirsiniz:",`<ul><li>Daha kısa ya da farklı bir kelime yazın</li><li>Tarih, boyut ve konum filtrelerini kaldırın</li><li>Üstteki <b>İçinde</b> düğmesiyle belgelerin içinde arayın</li><li><b>Seçenekler</b>'den “Klasör adlarında da ara”yı açın</li></ul>`],
+    nocontent:["inside","Bu kelime hiçbir belgede geçmiyor","Yazımı kontrol edin veya daha kısa bir kelime deneyin. Resimlerin ve taranmış belgelerin yazısı arka planda okunuyor; henüz bitmediyse biraz sonra tekrar deneyin.",""],
+    content:["inside","Belgelerin içi aranıyor…","Bulunanlar burada belirecek.",""],
+    noday:["cal","Bu gün değiştirilen dosya yok","Takvimden koyu renkli bir güne tıklayın ya da önceki/sonraki güne geçin.",""],
+    nostar:["star","Henüz yıldızlı dosya yok","Önemli bir dosyayı seçin ve sağdaki ☆ işaretine basın (ya da sağ tıklayıp “Yıldızla” deyin). Yıldızladıklarınız hep burada olur.",""],
+    nounsaved:["rescue","Kurtarılacak Office belgesi yok","Word, Excel ya da PowerPoint kaydetmeden kapandığında otomatik kurtarma dosyaları burada görünür. Şu an hiç yok — bu iyi haber.",""],
+    nodeleted:["bin","Geri Dönüşüm Kutusu boş","Silinen dosya yok. (Shift+Delete ile silinenler buraya gelmez; onlar “Kaybolan dosyalar”da görünebilir.)",""],
+    norecent:["edit","Son 7 günde değişen dosya yok","Daha eski dosyalar için “Zaman tüneli”ne bakın.",""],
+    nodl:["download","İndirilenler klasörü boş","",""],
+    nobig:["big","50 MB'tan büyük dosya yok","",""],
+    nooldbig:["archive","Eski büyük dosya yok","Bir yıldan uzun süredir dokunulmamış 50 MB'tan büyük dosya bulunamadı.",""],
+    nogone:["ghost","Kaybolan dosya yok","Neredeydi her açılışta bilgisayarı tarar ve bir önceki taramada olup artık bulunmayan dosyaları buraya yazar. Bir dosya taşınırsa ya da adı değişirse yeni yerini de bulur. Liste, uygulamayı birkaç kez açtıkça dolar.",""],
+    nosources:["globe","İndirme bilgisi olan dosya yok","Tarayıcıyla (Edge, Chrome) indirilen dosyalar hangi siteden geldiğini yanlarında saklar. İndirilenler, Masaüstü ve Belgeler'de böyle bir dosya bulunamadı.",""],
+    noclean:["broom","Temizlenecek bir şey yok","Boş klasör ya da artık var olmayan bir dosyayı gösteren kısayol bulunamadı.",""],
+    compare:["compare","Yedeğim tam mı?","Yukarıdan iki klasör seçin — örneğin Belgeler ve USB bellekteki yedeğiniz. Hangi dosyalar yedekte yok, hangileri sonradan değişmiş, hangileri sadece yedekte var; tek tek gösterilir. Hiçbir dosya değiştirilmez.",""],
+    cmpok:["compare","Her şey yedekte","Asıl klasördeki dosyaların hepsi diğer klasörde de aynı haliyle var.",""],
+    norem:["bell","Hatırlatma yok","Bir dosyayı seçin, sağdaki “+ Hatırlat”a basın: “Yarın”, “Gelecek hafta” ya da bir tarih seçin. Zamanı gelince Neredeydi size hatırlatır (uygulama açıkken) ve dosya burada en üstte durur.",""],
+    nonotes:["note","Henüz hiçbir dosyaya not yazmadınız","Bir dosyayı seçin, sağdaki “+ Not ekle”ye basın: “Ödendi”, “Ahmet Bey'e gönderildi”, “Asıl sözleşme bu” gibi. Notlar burada toplanır ve aramada da bulunur — notunda geçen kelimeyi yazmanız yeter.",""],
+    nofreq:["fire","Henüz Neredeydi'den bir şey açmadınız","Buradan açtığınız dosyalar sayılır; en çok açtıklarınız burada ve aramalarda en üstte görünür.",""],
+    nosimilar:["photos","Benzer fotoğraf bulunamadı","Seçili konumdaki fotoğrafların hiçbiri birbirine çok benzemiyor (aynı kare, küçültülmüş ya da yeniden kaydedilmiş kopya, seri çekim).",""],
+    simbusy:["photos","Fotoğraflar inceleniyor…","Her fotoğrafın küçük bir “görünüş özeti” çıkarılıyor ve birbirine çok benzeyenler gruplanıyor: aynı karenin küçültülmüş, yeniden kaydedilmiş ya da WhatsApp'tan gelmiş kopyaları, art arda çekilmiş seri fotoğraflar. Fotoğraflar internete gönderilmez.",""],
+    nodupes:["copy","Kopya dosya bulunamadı","Seçili konum ve türde içeriği aynı olan (100 KB'tan büyük) dosya yok.",""],
+  }[kind];
+  E.innerHTML = `<div class="ico">${svg(M[0])}</div><h2>${M[1]}</h2>${kind==="none"&&lastSuggest?`<p class="sugg">Bunu mu demek istediniz: <a id="sugg">${esc(lastSuggest)}</a></p>`:""}<p>${M[2]}</p>${M[3]}${kind==="start"||kind==="none"?HELP:""}`;
+  const sg = $("#sugg"); if(sg) sg.onclick = () => { S.q = lastSuggest; $("#q").value = lastSuggest; S.smart = true; syncUI(); search(); };
+  E.querySelectorAll(".help code").forEach(c => c.onclick = () => { $("#q").value = c.textContent; S.q = c.textContent; S.preset = null; S.smart = true; syncUI(); search(); $("#q").focus(); });
+  E.querySelectorAll(".tip").forEach(t=>t.onclick=()=>{ const a=t.dataset.a;
+    if(a==="content"){ setMode("content"); $("#q").focus(); syncUI(); return; }
+    S.preset=a; syncUI(); search(); });
+}
+
+/* ---------------- onizleme */
+let pvSeq=0;
+/* onceki onizlemedeki video/ses/PDF'i durdur: baglantilari serbest birak */
+function stopMedia(){
+  document.querySelectorAll("#pv video, #pv audio").forEach(m => { try { m.pause(); m.removeAttribute("src"); m.load(); } catch(_){} });
+  document.querySelectorAll("#pv iframe, #pv img").forEach(f => { f.removeAttribute("src"); });
+}
+function showPreview(){ stopMedia(); const s=selected(); if(s.length===1) preview(s[0]); else if(s.length>1) previewMulti(s); else preview(null); }
+function previewMulti(s){
+  const total = s.reduce((a,r)=>a+(r.size>0?r.size:0),0);
+  $("#pv").innerHTML = `<div class="pvh"><h3>${fmtNum(s.length)} öğe seçildi</h3><div class="kv"><span>Toplam boyut</span><span>${fmtSize(total)}</span></div>
+   <div class="acts"><button class="btn pri" data-a="open">${svg("open")}Hepsini aç</button><button class="btn" data-a="copyfile">${svg("clip")}Dosyaları kopyala</button><button class="btn" data-a="copy">${svg("copy")}Yolları kopyala</button>
+   ${s.some(r=>!r.del)?`<button class="btn danger" data-a="trash">${svg("trash")}Çöpe at</button>`:""}
+   ${s.some(r=>r.del)?`<button class="btn" data-a="restore">${svg("undo")}Geri yükle</button>`:""}</div>
+   ${s.some(r=>!r.del)?`<div class="acts"><button class="btn" data-a="mail" title="Seçili dosyaları ekleyerek yeni bir Outlook e-postası açar; göndermeyi siz yaparsınız">${svg("mail")}E-postayla gönder</button><button class="btn" data-a="print" title="Varsayılan yazıcıya gönderir">${svg("printer")}Yazdır</button><button class="btn" data-a="zip" title="Seçilenleri tek bir ZIP dosyasında toplar (İndirilenler'e) ve panoya kopyalar: WhatsApp/e-postada Ctrl+V">${svg("zip")}ZIP yap</button><button class="btn" data-a="gather" title="Seçilenleri bir klasöre kopyalar ya da taşır">${svg("gather")}Bir klasörde topla</button><button class="btn" data-a="rename" title="Hepsinin adını birlikte değiştirin; önce nasıl olacağını görürsünüz">${svg("rename")}Yeniden adlandır</button>${s.filter(r=>!r.del&&r.ext==="pdf").length>1?`<button class="btn" data-a="merge" title="Seçili PDF'leri listedeki sırayla tek PDF yapar">${svg("merge")}PDF'leri birleştir</button>`:""}${canCompare(s)?`<button class="btn" data-a="cmpdocs" title="İki belgede neyin eklendiğini, silindiğini, değiştiğini gösterir">${svg("diff")}Farklarını göster</button>`:""}${s.some(isConvImg)?`<button class="btn" data-a="imgpdf" title="Seçili resimleri (ör. telefonla çekilmiş belge fotoğrafları) tek PDF yapar">${svg("imgpdf")}Resimlerden PDF yap</button><button class="btn" data-a="shrink" title="WhatsApp / e-posta için küçük kopyalarını yapar; asılları değişmez">${svg("shrink")}Resimleri küçült</button>`:""}</div>`:""}</div>`;
+  bindActs();
+}
+function lostCard(r){
+  const stem = r.name.replace(/\.[^.]+$/, "").replace(/[_\-()]+/g, " ").replace(/\s+/g, " ").trim();
+  $("#pv").innerHTML = `<div class="pvh">${badge(r,true)}<h3>${esc(r.name)}</h3>
+    <div class="kv"><span>Son görüldüğü yer</span><span>${esc(r.folder)}</span><span>Kaybolduğu tarama</span><span>${fmtTime(r.gone_t)}</span><span>Boyut</span><span>${fmtSize(r.size)}</span></div>
+    <div class="infocard">Bu dosya önceki taramada vardı ama artık <b>bilgisayarda yok</b> ve Geri Dönüşüm Kutusu'nda da değil. Olasılıklar:<br>
+    • <b>Shift+Delete</b> ile kalıcı silinmiş<br>• USB belleğe, harici diske ya da buluta <b>taşınmış</b> (o disk takılıyken uygulamayı açın)<br>
+    • Adı ve içeriği birlikte değişmiş — benzer adla aramayı deneyin</div>
+    <div class="acts"><button class="btn pri" id="lostSearch">${svg("search")}“${esc(stem.slice(0,30))}” adıyla ara</button><button class="btn" id="lostFolder">${svg("folder")}Eski klasörü aç</button><button class="btn" data-a="copy">${svg("copy")}Yolu kopyala</button></div></div>`;
+  bindActs();
+  $("#lostSearch").onclick = () => { S.preset=null; S.q=stem; $("#q").value=stem; S.smart=false; syncUI(); search(); };
+  $("#lostFolder").onclick = async () => { const f = r.folder; const res = await api("/api/open", {paths:[f]}); if(res && res.errors && res.errors.length) toast("O klasör de artık yok"); };
+}
+function extraInfo(r, d){
+  const kv = $("#pv .kv"); if(!kv) return;
+  let h = "";
+  if(d.photo){
+    const ph = d.photo;
+    if(ph.taken) h += `<span>Çekildiği an</span><span>${new Date(ph.taken*1000).toLocaleString("tr-TR",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})}</span>`;
+    if(ph.device) h += `<span>Cihaz</span><span>${esc(ph.device)}</span>`;
+    if(ph.lat!=null) h += `<span>Çekildiği yer</span><span>${ph.lat.toFixed(5)}, ${ph.lon.toFixed(5)} <a href="#" id="mapGo" title="Haritayı tarayıcıda açar (internet gerekir)">Haritada göster</a></span>`;
+  }
+  if(d.src) h += `<span>Nereden geldi</span><span><b>${esc(d.src.site)}</b>${d.src.url?` <a href="#" id="srcCopy" title="${esc(d.src.url)}">adresi kopyala</a>`:""}</span>`;
+  if(d.lnk) h += `<span>Gösterdiği yer</span><span>${d.lnk.ok?"":`<span class="pill">Artık yok</span>`}${esc(d.lnk.target)}</span>`;
+  if(r.was) h += `<span>Eski yeri</span><span>${esc(r.was)}${r.renamed?` (adı: ${esc(r.was_name)})`:""}</span>`;
+  if(r.other) h += `<span>Yedekteki kopya</span><span>${esc(r.other)}</span>`;
+  if(d.office){ const o = d.office, dt = ts => new Date(ts*1000).toLocaleDateString("tr-TR", {day:"numeric", month:"long", year:"numeric"});
+    if(o.creator) h += `<span>Oluşturan</span><span>${esc(o.creator)}${o.created?` · ${dt(o.created)}`:""}</span>`;
+    if(o.lastModifiedBy && o.lastModifiedBy!==o.creator) h += `<span>Son kaydeden</span><span>${esc(o.lastModifiedBy)}${o.modified?` · ${dt(o.modified)}`:""}</span>`;
+    const cnt = [o.Pages?`${fmtNum(o.Pages)} sayfa`:"", o.Words?`${fmtNum(o.Words)} kelime`:"", o.Slides?`${fmtNum(o.Slides)} slayt`:"", o.Sheets?`${fmtNum(o.Sheets)} sayfa (sekme)`:""].filter(Boolean).join(" · ");
+    if(cnt) h += `<span>İçerik</span><span>${cnt}</span>`;
+    if(o.Company) h += `<span>Şirket</span><span>${esc(o.Company)}</span>`; }
+  if(r.runs) h += `<span>Açma sayısı</span><span>Neredeydi'den ${fmtNum(r.runs)} kez açtınız</span>`;
+  if(!h) return;
+  kv.insertAdjacentHTML("beforeend", h);
+  const m = $("#mapGo"); if(m) m.onclick = e => { e.preventDefault(); api("/api/openmap", {lat:d.photo.lat, lon:d.photo.lon}); toast("Harita tarayıcıda açılıyor"); };
+  const c = $("#srcCopy"); if(c) c.onclick = e => { e.preventDefault(); navigator.clipboard.writeText(d.src.url).then(()=>toast("İndirme adresi kopyalandı")); };
+}
+async function preview(r){
+  const my = ++pvSeq, P=$("#pv");
+  stopMedia();
+  if(!r){ P.innerHTML = `<div class="pvempty">${svg("eye")}<div>Bir dosya seçin;<br>bilgileri ve içeriği burada görünür.</div></div>`; return; }
+  if(r.lost){ lostCard(r); return; }
+  const kv = r.del
+    ? `<span>Durum</span><span>Çöp kutusunda (${fmtTime(r.mtime)} silindi)</span><span>Asıl yeri</span><span>${esc(r.folder)}</span>`
+    : `<span>Konum</span><span>${esc(r.folder)}</span><span>${S.preset==="opened"?"Son açılma":"Değiştirilme"}</span><span>${fmtTime(r.mtime)}${r.mtime?` <small style="color:var(--muted)">${new Date(r.mtime*1000).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}</small>`:""}</span>`;
+  const acts = r.del
+    ? `<button class="btn pri" data-a="restore">${svg("undo")}Geri yükle</button><button class="btn" data-a="open">${svg("open")}Aç</button>`
+    : `<button class="btn pri" data-a="open">${svg("open")}Aç</button><button class="btn" data-a="reveal">${svg("folder")}Klasörünü aç</button>`;
+  const starBtn = r.del ? "" : `<button class="starbtn${r.star?" on":""}" id="pvStar" title="${r.star?"Yıldızı kaldır":"Yıldızla (önemli dosyalarım)"}">${svg("star")}</button>`;
+  P.innerHTML = `<div class="pvh"><div style="display:flex;justify-content:space-between;align-items:flex-start">${badge(r,true)}${starBtn}</div><h3>${esc(r.name)}</h3><div class="kv">${kv}${r.dir?"":`<span>Boyut</span><span>${fmtSize(r.size)}</span>`}</div>
+    ${r.del?"":`<div class="tagrow" id="pvTags"></div><div id="pvNote"></div><div id="pvRem"></div>`}
+    <div id="pvWarn"></div>
+    <div class="acts">${acts}${r.del?"":`<button class="btn" data-a="copyfile" title="Dosyanın kendisini kopyalar: WhatsApp, e-posta ya da bir klasöre Ctrl+V ile yapıştırın">${svg("clip")}Dosyayı kopyala</button>`}<button class="btn" data-a="copy">${svg("copy")}Yolu kopyala</button>${r.del?"":`<button class="btn danger" data-a="trash" title="Geri Dönüşüm Kutusu'na gönderir (geri alınabilir)">${svg("trash")}Çöpe at</button>`}</div></div>
+    <div class="tabs" id="tabs"></div><div class="pvb" id="pvb"><div class="note">Önizleme hazırlanıyor…</div></div>`;
+  bindActs();
+  if(!r.del){ renderTags(r); renderNote(r); renderRem(r); $("#pvStar").onclick = () => toggleStar(r); }
+
+  // --- sekmeler: her sekme bir cizim fonksiyonu
+  const B=$("#pvb"), T=$("#tabs"), tabs=[];
+  const show = k => { T.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.t===k)); stopMedia(); B.style.padding=""; const t=tabs.find(x=>x.k===k); if(t) t.fn(); };
+  const drawTabs = (active) => { T.innerHTML = tabs.length>1 ? tabs.map(t=>`<button data-t="${t.k}" class="${t.k===active?"on":""}">${t.label}</button>`).join("") : ""; };
+  T.onclick = e => { const b=e.target.closest("button"); if(b) show(b.dataset.t); };
+  const addTab = (k, label, fn) => { const ex=tabs.find(x=>x.k===k); if(ex){ ex.label=label; ex.fn=fn; } else tabs.push({k,label,fn}); };
+
+  // dosyanin kendisi ve ilgili dosyalar ayni anda istenir
+  const relP = (r.dir || r.del) ? Promise.resolve(null)
+    : api("/api/related", {path:r.path, name:r.name, mtime:r.mtime}, "related", 30000).catch(()=>null);
+  let d; try { d = await api("/api/preview", {path:r.path, ext:r.ext, dir:r.dir, del:r.del, mtime:r.mtime, size:r.size, needles}, "preview", 30000); }
+  catch(e){ if(e.message==="iptal") return; d={kind:"error", text:"Önizleme yüklenemedi ("+e.message+")."}; }
+  if(my!==pvSeq) return;
+  extraInfo(r, d);
+  if(!r.dir && !r.del && (d.kind==="video" || d.kind==="audio")){
+    api("/api/media", {path:r.path}, "media", 30000).then(mi => { if(my!==pvSeq || !mi) return; const kv = $("#pv .kv"); if(!kv) return;
+      const fd = x => { x = Math.round(x); const h = Math.floor(x/3600), m = Math.floor(x%3600/60), sc = x%60; return (h?h+":"+String(m).padStart(2,"0"):m) + ":" + String(sc).padStart(2,"0"); };
+      let h = "";
+      if(mi.duration) h += `<span>Süre</span><span>${fd(mi.duration)}</span>`;
+      if(mi.size) h += `<span>Çözünürlük</span><span>${esc(mi.size)}${mi.fps?` · ${mi.fps} kare/sn`:""}</span>`;
+      if(mi.artist && d.kind==="audio") h += `<span>Sanatçı</span><span>${esc(mi.artist)}${mi.album?` · ${esc(mi.album)}`:""}</span>`;
+      if(mi.title && d.kind==="audio") h += `<span>Başlık</span><span>${esc(mi.title)}</span>`;
+      if(mi.kbps && d.kind==="audio") h += `<span>Kalite</span><span>${mi.kbps} kbps</span>`;
+      kv.insertAdjacentHTML("beforeend", h); }).catch(()=>{});
+  }
+  if(!r.dir && !r.del && (d.kind==="text" || (d.kind==="image" && CONV_IMG.has(r.ext)))){
+    const ac = $("#pv .pvh .acts");
+    if(ac){ ac.insertAdjacentHTML("beforeend", `<button class="btn" id="copyTxt" title="${d.kind==="image"?"Resimdeki yazıyı (Windows yazı tanıma ile) okuyup panoya kopyalar":"Belgenin tüm yazısını panoya kopyalar"}">${svg("copy")}${d.kind==="image"?"Resimdeki yazıyı kopyala":"Metni kopyala"}</button>`); $("#copyTxt").onclick = () => copyFullText(r); }
+  }
+  const textView = (note) => `${note?`<div class="note">${svg("scan")}${note}</div>`:""}<div class="txt">${hl(d.text, needles)}</div>`;
+  const tableView = t => {
+    const rows = t.rows || [];
+    const tabs = t.sheets&&t.sheets.length>1?`<div class="sheets">${t.sheets.map((n,i)=>`<button data-sh="${i}" class="${(t.sheet||0)===i?"on":""}">${esc(n)}</button>`).join("")}</div>`:"";
+    if(!rows.length) return tabs + `<div class="note">${t.sheets&&t.sheets.length>1?"Bu sayfa boş.":"Tablo boş."}</div>`;
+    const w = Math.max(...rows.map(x=>x.length));
+    const cell = (v,tag) => `<${tag} title="${esc(v)}">${hl(String(v??""), needles)}</${tag}>`;
+    return `${tabs}
+      <div class="tblwrap"><table class="tbl"><thead><tr>${Array.from({length:w},(_,i)=>cell(rows[0][i]??"","th")).join("")}</tr></thead>
+      <tbody>${rows.slice(1).map(rw=>`<tr>${Array.from({length:w},(_,i)=>cell(rw[i]??"","td")).join("")}</tr>`).join("")}</tbody></table></div>
+      <div class="note" style="margin-top:8px">İlk ${fmtNum(rows.length)} satır gösteriliyor. Tamamı için “Aç”.</div>`;
+  };
+  let first = "main";
+  if(d.kind==="dir") addTab("main","İçindekiler",()=>{ B.innerHTML = `<div class="note">${svg("folder")}İçinde ${fmtNum(d.count)} öğe var${d.total!=null?` · alt klasörlerle birlikte <b>${fmtSize(d.total)}</b>, ${fmtNum(d.files)} dosya`:""}</div>` + d.items.map(x=>`<div class="ditem">${svg(x.dir?"folder":"file")}${esc(x.name)}</div>`).join(""); });
+  else if(d.kind==="image") addTab("main","Resim",()=>{ B.innerHTML = `<img class="full" src="${d.url}" onerror="this.outerHTML='<div class=note>Bu resim önizlenemiyor; “Aç” ile görebilirsiniz.</div>'">` + (d.text ? textView("Resimdeki yazı (Windows yazı tanıma ile okundu)") : "");
+    const im = B.querySelector("img.full"); if(im) im.onload = () => { const kv = $("#pv .kv"); if(kv && !kv.querySelector("[data-dim]")) kv.insertAdjacentHTML("beforeend", `<span data-dim>Boyutlar</span><span>${im.naturalWidth} × ${im.naturalHeight} piksel</span>`); }; });
+  else if(d.kind==="video") addTab("main","Video",()=>{ B.innerHTML = `<video src="${d.url}" controls preload="metadata"></video>`; });
+  else if(d.kind==="audio") addTab("main","Ses",()=>{ B.innerHTML = `<audio src="${d.url}" controls preload="metadata"></audio>`; });
+  else if(d.kind==="zip") addTab("main","Arşiv içeriği",()=>{ B.innerHTML = `<div class="note">${svg("archive")}Arşivde ${fmtNum(d.count)} öğe · açılınca ${fmtSize(d.total)}</div>` + d.items.map(x=>`<div class="zitem">${svg(x.dir?"folder":"file")}${esc(x.name)}<small>${x.dir?"":fmtSize(x.size)}</small></div>`).join("") + (d.count>d.items.length?`<div class="note" style="margin-top:8px">…ve ${fmtNum(d.count-d.items.length)} öğe daha</div>`:""); });
+  else if(d.kind==="text"){
+    const note = d.ocr ? "Taranmış belge — yazı, Windows yazı tanıma ile okundu" : "";
+    const tv = () => { B.innerHTML = d.text ? textView(note) : `<div class="note">Bu dosyada okunabilir metin bulunamadı.</div>`; const mk=B.querySelector("mark"); if(mk) mk.scrollIntoView({block:"center"}); };
+    const matchMode = S.mode==="content" && needles.length;
+    if(d.url){ addTab("pdf","Sayfa görünümü",()=>{ B.style.padding="8px"; B.innerHTML = `<iframe src="${d.url}#toolbar=0&navpanes=0"></iframe>`; }); addTab("txt", matchMode?"Eşleşen yer":"Metin", tv); first = matchMode?"txt":"pdf"; }
+    else if(d.table){ const drawTbl = () => { B.innerHTML = tableView(d.table); const mk=B.querySelector("mark"); if(mk) mk.scrollIntoView({block:"center",inline:"center"});
+        B.querySelectorAll("[data-sh]").forEach(b => b.onclick = async () => { b.textContent = "…"; try { d.table = await api("/api/sheet", {path:r.path, i:+b.dataset.sh}, "sheet", 30000); } catch(e){ return; } if(my===pvSeq) drawTbl(); }); };
+      addTab("tbl","Tablo", drawTbl); addTab("txt", matchMode?"Eşleşen yer":"Metin", tv); first = "tbl"; }
+    else { addTab("main","Önizleme", tv); }
+    if(d.hits && d.hits.length){
+      addTab("hits", `Geçtiği yerler (${fmtNum(d.nhits)})`, () => { B.innerHTML = `<div class="note">${svg("search")}Aradığınız kelime bu belgede ${fmtNum(d.nhits)} kez geçiyor${d.hits.length<d.nhits?` — ilk ${d.hits.length} yer`:""}.</div><div class="hitlist">${d.hits.map((h,i)=>`<div class="hit"><b class="n">${i+1}.</b> ${hl(h, needles)}</div>`).join("")}</div>`; });
+      if(matchMode) first = "hits";
+    }
+  }
+  else if(d.kind==="error") addTab("main","Önizleme",()=>{ B.innerHTML = `<div class="note">${esc(d.text)}</div>`; });
+  else addTab("main","Önizleme",()=>{ B.innerHTML = `<div class="note">Bu dosya türü için önizleme yok. “Aç” ile açabilirsiniz.</div>`; });
+  drawTabs(first); show(first);
+
+  // --- ilgili dosyalar: diger surumler ve ayni saatlerde degisenler
+  const rel = await relP;
+  if(!rel || my!==pvSeq) return;
+  const miniList = (list, withNewest) => list.map((x,i)=>`<div class="mini" data-mi="${i}">${badge(x,true)}<div style="min-width:0"><div class="nm">${x.star?"★ ":""}${esc(x.name)}</div><div class="sub">${withNewest&&i===0&&!rel.this_is_newest?`<span class="pill ok">En yeni</span>`:""}${x.del?`<span class="pill">Çöp kutusunda</span>`:""}${esc(x.folder)}</div></div><div class="mt"><b>${fmtTime(x.mtime)}</b>${fmtSize(x.size)}</div></div>`).join("");
+  const bindMini = (list) => B.querySelectorAll(".mini").forEach(el => { const x=list[+el.dataset.mi]; el.onclick = () => preview(x); el.ondblclick = () => api("/api/open",{paths:[x.path]}); });
+  if(rel.versions.length){
+    if(!rel.this_is_newest){
+      const nv = rel.versions[0];
+      $("#pvWarn").innerHTML = `<div class="warnv">${svg("clock")}<div>Bu dosyanın <b>daha yeni bir sürümü</b> var: <a href="#" id="goNewest">${esc(nv.name)}</a> (${fmtTime(nv.mtime)})</div></div>`;
+      $("#goNewest").onclick = e => { e.preventDefault(); preview(nv); };
+    }
+    addTab("ver", `Sürümler (${rel.versions.length})`, ()=>{ B.innerHTML = `<div class="note">${svg("copy")}Adı “${esc(rel.stem)}” olan diğer dosyalar (v2, son, kopya, (1), tarih eklenmiş…) — en yeni üstte. Bu dosya: ${rel.this_is_newest?"<b>en yeni sürüm</b>":"daha eski bir sürüm"}.</div>` + miniList(rel.versions, true); bindMini(rel.versions);
+      if(DOC_EXT.has(r.ext)) B.querySelectorAll(".mini").forEach(el => { const x = rel.versions[+el.dataset.mi]; if(x.del || !DOC_EXT.has(x.ext)) return;
+        const btn = document.createElement("button"); btn.className = "minicmp"; btn.textContent = "Bununla farkı";
+        btn.title = "Bu dosyayla seçili dosya arasında neyin değiştiğini gösterir";
+        btn.onclick = e => { e.stopPropagation(); const pair = [r, x].sort((p,q)=>(p.mtime||0)-(q.mtime||0)); compareDocs(pair[0], pair[1]); };
+        el.querySelector(".mt").appendChild(btn); }); });
+  }
+  if(rel.near.length) addTab("near", `Aynı saatlerde (${rel.near.length})`, ()=>{ B.innerHTML = `<div class="note">${svg("clock")}Bu dosyayla aynı saatlerde (±3 saat) değiştirilen dosyalar — o gün birlikte çalıştıklarınız.</div>` + miniList(rel.near, false); bindMini(rel.near); });
+  const cur = (T.querySelector("button.on")||{}).dataset?.t || first;
+  drawTabs(cur);
+}
+function bindActs(){ $("#pv").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a)); }
+
+/* ---------------- eylemler */
+async function act(a){
+  const s = selected(); if(!s.length) return;
+  if(a==="open") return openSel();
+  if(a==="reveal"){ await api("/api/reveal", {items:s.map(r=>({path:r.path, del:r.del}))}); }
+  if(a==="copy") copyPaths();
+  if(a==="copyname"){ await navigator.clipboard.writeText(s.map(r=>r.name).join("\n")); toast("Ad kopyalandı"); }
+  if(a==="restore") restore(s.filter(r=>r.del));
+  if(a==="bin") api("/api/recyclebin");
+  if(a==="trash") trash(s.filter(r=>!r.del));
+  if(a==="star") toggleStar(s[0]);
+  if(a==="copyfile"){ const ok = s.filter(r=>!r.del); const r = await api("/api/copyfiles", {paths: ok.map(x=>x.path)}, null, 30000);
+    toast(r.ok ? (ok.length>1?`${ok.length} dosya kopyalandı`:"Dosya kopyalandı") + " — WhatsApp'ta, e-postada ya da bir klasörde Ctrl+V ile yapıştırın" : "Kopyalanamadı"); }
+  if(a==="pin"){ const r=s[0]; const f = r.dir && !r.del ? r.path : r.folder; addPin(f); toast("Sol menüye sabitlendi: " + (f.split("\\").filter(Boolean).pop()||f)); }
+  if(a==="mail") mailSel(s.filter(r=>!r.del));
+  if(a==="print") printSel(s.filter(r=>!r.del && !r.dir));
+  if(a==="remind" && s.length===1) remindModal(s[0]);
+  if(a==="cmpdocs"){ const two = s.filter(r=>!r.del).slice(0,2).sort((x,y)=>(x.mtime||0)-(y.mtime||0)); compareDocs(two[0], two[1]); }
+  if(a==="imgpdf") imgPdfSel(s.filter(r=>!r.del && isConvImg(r)));
+  if(a==="shrink") shrinkSel(s.filter(r=>!r.del && isConvImg(r)));
+  if(a==="pdfsplit") pdfSplit(s[0]);
+  if(a==="organize") organizeModal(s[0].path);
+  if(a==="photos") photosModal(s[0].path);
+  if(a==="zip") zipSel(s.filter(r=>!r.del));
+  if(a==="gather") gatherSel(s.filter(r=>!r.del));
+  if(a==="rename") renameSel(s.filter(r=>!r.del));
+  if(a==="merge") mergeSel(s.filter(r=>!r.del && r.ext==="pdf"));
+  if(a==="note"){ if(s.length===1 && !s[0].del){ if(!$("#pvNote")) preview(s[0]); setTimeout(()=>editNote(s[0]), 50); } }
+  if(a==="here"){ const r=s[0]; const f = r.dir && !r.del ? r.path : r.folder; customLoc=f; S.loc=f; $("#pickLbl").textContent=f.split("\\").filter(Boolean).pop()||f; S.q=""; $("#q").value=""; S.preset=null; S.type="all"; syncUI(); search(); }
+}
+/* ---------------- yeni araclar: ZIP, klasorde topla, yeniden adlandir, PDF birlestir, notlar */
+async function zipSel(items){
+  if(!items.length) return;
+  toast("ZIP hazırlanıyor…");
+  let r; try { r = await api("/api/zip", {paths: items.map(x=>x.path)}, null, 900000); } catch(e){ toast("ZIP yapılamadı: " + e.message); return; }
+  if(!r.ok){ toast(r.error || "ZIP yapılamadı"); return; }
+  const nm = r.path.split("\\").pop();
+  toast(`“${nm}” hazır (${fmtSize(r.size)}) — İndirilenler'de ve panoda: WhatsApp/e-postada Ctrl+V`, async () => { await api("/api/trash", {paths:[r.path]}); toast("ZIP dosyası çöp kutusuna gönderildi"); });
+}
+function gatherSel(items){
+  if(!items.length) return;
+  modal(`${fmtNum(items.length)} öğe bir klasörde toplansın`,
+    `<div class="lst">${items.slice(0,12).map(r=>`• ${esc(r.name)}`).join("<br>")}${items.length>12?`<br>…ve ${items.length-12} öğe daha`:""}</div>
+     <div class="note">${svg("gather")}<span>Sonra hedef klasörü seçeceksiniz. <b>Kopyala</b>: asılları yerinde kalır. <b>Taşı</b>: asılları yeni klasöre gider. Aynı adlı dosya varsa üzerine yazılmaz, “(2)” eklenir. İkisi de geri alınabilir.</span></div>`,
+    [["Vazgeç",""],["Kopyala",""],["Taşı","pri"]], async i => { if(!i) return;
+      const move = i===2;
+      toast("Hedef klasörü seçin…");
+      let f; try { f = await api("/api/pickfolder", {title: move ? "Dosyalar hangi klasöre taşınsın?" : "Dosyalar hangi klasöre kopyalansın?"}, "pick", 600000); } catch(e){ return; }
+      if(!f.path) return;
+      toast(move ? "Taşınıyor…" : "Kopyalanıyor…");
+      let r; try { r = await api("/api/gather", {paths: items.map(x=>x.path), dest: f.path, move}, null, 1800000); } catch(e){ toast("Olmadı: " + e.message); return; }
+      const dn = f.path.split("\\").filter(Boolean).pop();
+      if(r.done.length){
+        const undo = move
+          ? async () => { const u = await api("/api/moveback", {pairs:r.done}, null, 600000); toast(`${u.done.length} öğe eski yerine geri taşındı`); if(u.errors.length) modal("Bazıları geri taşınamadı", `<div class="lst">${u.errors.map(esc).join("<br>")}</div>`, [["Tamam","pri"]]); search(); }
+          : async () => { await api("/api/trash", {paths:r.done.map(x=>x[1])}, null, 120000); toast("Kopyalar çöp kutusuna gönderildi"); };
+        toast(`${fmtNum(r.done.length)} öğe “${dn}” klasörüne ${move?"taşındı":"kopyalandı"}`, undo);
+        if(move) search();
+      } else if(!r.errors.length) toast("Hepsi zaten o klasörde");
+      if(r.errors.length) modal("Bazıları yapılamadı", `<div class="lst">${r.errors.map(esc).join("<br>")}</div>`, [["Tamam","pri"]]);
+    });
+}
+function splitName(r){ if(r.dir) return [r.name, ""]; const k = r.name.lastIndexOf("."); return k>0 ? [r.name.slice(0,k), r.name.slice(k)] : [r.name, ""]; }
+function renameSel(items){
+  if(!items.length) return;
+  const one = items.length===1;
+  const body = `<div class="rnform">
+      <span>Yeni ad</span><input type="text" id="rnBase" placeholder="${one?esc(splitName(items[0])[0]):"ör. Fatura 2026 (boş bırakılırsa adlar korunur)"}" value="${one?esc(splitName(items[0])[0]):""}">
+      <span>Bul</span><input type="text" id="rnFind" placeholder="adın içindeki şu yazıyı…">
+      <span>Değiştir</span><input type="text" id="rnRepl" placeholder="…bununla değiştir (boşsa siler)">
+      <span>Başına ekle</span><input type="text" id="rnPre" placeholder="ör. 2026-">
+      <span>Sonuna ekle</span><input type="text" id="rnSuf" placeholder="ör. _son">
+      ${one?"":`<span></span><label><input type="checkbox" id="rnNum" checked> Sırayla numara ekle (01, 02, 03…) <small>— aynı ad çıkmasın diye</small></label>`}
+    </div><div class="rnprev" id="rnPrev"></div>
+    <div class="note">${svg("undo")}Uzantılar (.pdf, .docx…) değişmez. Yaptıktan sonra “Geri al” ile eski adlarına dönebilirsiniz.</div>`;
+  let plan = [];
+  const calc = () => {
+    const g = id => ($("#"+id)||{}).value || "";
+    const base = g("rnBase").trim(), find = g("rnFind"), repl = g("rnRepl"), pre = g("rnPre"), suf = g("rnSuf");
+    const num = !one && $("#rnNum") && $("#rnNum").checked;
+    const pad = String(items.length).length < 2 ? 2 : String(items.length).length;
+    const seen = new Set();
+    plan = items.map((r, i) => {
+      let [stem, ext] = splitName(r);
+      if(base) stem = base;
+      if(find) stem = stem.replace(new RegExp(find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), repl);
+      stem = pre + stem + suf;
+      if(num) stem += " " + String(i+1).padStart(pad, "0");
+      const nn = (stem + ext).trim();
+      let bad = "";
+      if(!stem.trim()) bad = "boş ad"; else if(/[\\/:*?"<>|]/.test(nn)) bad = "\\ / : * ? \" < > | kullanılamaz";
+      else if(seen.has(nn.toLowerCase())) bad = "aynı ad iki kez"; seen.add(nn.toLowerCase());
+      return {r, nn, bad};
+    });
+    $("#rnPrev").innerHTML = plan.slice(0,200).map(x => `<div><span class="same">${esc(x.r.name)}</span><span>→</span>${x.bad?`<span class="bad">${esc(x.bad)}</span>`:`<b class="${x.nn===x.r.name?"same":""}">${esc(x.nn)}</b>`}</div>`).join("");
+  };
+  modal(one ? "Yeniden adlandır" : `${fmtNum(items.length)} öğeyi yeniden adlandır`, body, [["Vazgeç",""],["Adlarını değiştir","pri"]], async i => {
+    if(i!==1) return; calc();
+    const todo = plan.filter(x => !x.bad && x.nn !== x.r.name);
+    if(!todo.length){ toast("Değişecek bir ad yok"); return; }
+    let r; try { r = await api("/api/rename", {pairs: todo.map(x=>[x.r.path, x.nn])}, null, 120000); } catch(e){ toast("Olmadı: " + e.message); return; }
+    if(r.done.length){
+      toast(`${fmtNum(r.done.length)} öğenin adı değiştirildi`, async () => {
+        const u = await api("/api/rename", {pairs: r.done.map(([o, n]) => [n, o.split("\\").pop()])}, null, 120000);
+        toast(`${u.done.length} öğe eski adına döndü`); search(); });
+      search();
+    }
+    if(r.errors.length) modal("Bazılarının adı değiştirilemedi", `<div class="lst">${r.errors.map(esc).join("<br>")}</div>`, [["Tamam","pri"]]);
+  });
+  $("#mB").querySelectorAll("input").forEach(x => { x.oninput = calc; x.onchange = calc; x.onkeydown = e => { e.stopPropagation(); if(e.key==="Escape") $("#modal").classList.remove("open"); }; });
+  calc(); const f = $("#rnBase"); f.focus(); f.select();
+}
+async function mergeSel(items){
+  if(items.length < 2){ toast("En az iki PDF seçin"); return; }
+  toast("PDF'ler birleştiriliyor…");
+  let r; try { r = await api("/api/mergepdf", {paths: items.map(x=>x.path)}, null, 600000); } catch(e){ toast("Birleştirilemedi: " + e.message); return; }
+  if(!r.ok){ modal("PDF'ler birleştirilemedi", `<div class="lst">${(r.errors||[]).map(esc).join("<br>")}</div>`, [["Tamam","pri"]]); return; }
+  toast(`${fmtNum(r.pages)} sayfalık PDF hazır ve açılıyor — İndirilenler'de: ${r.path.split("\\").pop()}`, async () => { await api("/api/trash", {paths:[r.path]}); toast("Birleştirilmiş PDF çöp kutusuna gönderildi"); });
+  if(r.errors.length) modal("Bazı PDF'ler eklenemedi", `<div class="lst">${r.errors.map(esc).join("<br>")}</div>`, [["Tamam","pri"]]);
+}
+function renderNote(r){
+  const box = $("#pvNote"); if(!box) return;
+  box.innerHTML = r.unote
+    ? `<div class="unote">${svg("note")}<span>${esc(r.unote)}</span><button id="noteEdit">Düzenle</button></div>`
+    : `<div class="tagrow" style="margin-top:6px"><button class="tagadd" id="noteAdd">+ Not ekle</button>${r.due?"":`<button class="tagadd" id="remAdd">+ Hatırlat</button>`}</div>`;
+  const ra = $("#remAdd"); if(ra) ra.onclick = () => remindModal(r);
+  const b = $("#noteEdit") || $("#noteAdd"); b.onclick = () => editNote(r);
+}
+function editNote(r){
+  const box = $("#pvNote"); if(!box) return;
+  box.innerHTML = `<textarea class="notearea" id="noteTa" placeholder="ör. Ödendi · Ahmet Bey'e gönderildi · Asıl sözleşme bu">${esc(r.unote||"")}</textarea>
+    <div class="notebtns"><button class="btn pri" id="noteSave">Kaydet</button><button class="btn" id="noteCancel">Vazgeç</button>${r.unote?`<button class="btn danger" id="noteDel">Notu sil</button>`:""}</div>`;
+  const ta = $("#noteTa"); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  const save = async (v) => { const before = r.unote || "";
+    const res = await api("/api/note", {path:r.path, note:v}); r.unote = res.note || undefined;
+    const i = rows.indexOf(r); renderNote(r); if(i>=0){ const el = $(`#list .row[data-i="${view.indexOf(r)}"]`); if(el){ el.outerHTML = rowHTML(r, view.indexOf(r)).replace(/^<div class="grph[\s\S]*?<\/div>(?=<div class="row)/, ""); } }
+    toast(res.note ? (before ? "Not güncellendi" : "Not eklendi — “Notlu dosyalar”da ve aramada bulunur") : "Not silindi", async () => { const b = await api("/api/note", {path:r.path, note:before}); r.unote = b.note || undefined; renderNote(r); }); };
+  ta.onkeydown = e => { e.stopPropagation(); if(e.key==="Enter" && (e.ctrlKey || !e.shiftKey)){ e.preventDefault(); save(ta.value); } if(e.key==="Escape") renderNote(r); };
+  $("#noteSave").onclick = () => save(ta.value);
+  $("#noteCancel").onclick = () => renderNote(r);
+  const d = $("#noteDel"); if(d) d.onclick = () => save("");
+}
+const DOC_EXT = new Set(["doc","docx","docm","dotx","rtf","odt","xls","xlsx","xlsm","csv","tsv","ods","ppt","pptx","pptm","odp","pdf","txt","md","html","htm","xml","json","log","eml"]);
+const CONV_IMG = new Set(["jpg","jpeg","png","bmp","gif","tif","tiff"]);
+const isConvImg = r => !r.dir && !r.del && CONV_IMG.has(r.ext);
+const canCompare = s => s.length===2 && s.every(r => !r.dir && !r.del && DOC_EXT.has(r.ext));
+async function compareDocs(a, b){
+  modal("Karşılaştırılıyor…", `<div class="note">${svg("diff")}Belgeler okunuyor…</div>`, [["Kapat",""]]);
+  $("#modal .dlg").classList.add("wide");
+  let r; try { r = await api("/api/comparedocs", {a:a.path, b:b.path}, "cmp", 120000); } catch(e){ if(e.message!=="iptal") $("#mB").innerHTML = `<div class="note">Karşılaştırılamadı: ${esc(e.message)}</div>`; return; }
+  if(!$("#modal").classList.contains("open")) return;
+  if(r.error){ $("#mT").textContent = "Karşılaştırılamadı"; $("#mB").innerHTML = `<div class="note">${esc(r.error)}</div>`; return; }
+  const st = r.stats, segs = sg => sg.map(([t,x]) => t==="=" ? esc(x) : t==="-" ? `<del>${esc(x)}</del>` : `<ins>${esc(x)}</ins>`).join("");
+  const body = r.rows.map(x => {
+    if(x.t==="=") return x.skip ? x.a.slice(0,2).map(l=>`<div>${esc(l)}</div>`).join("") + `<div class="d-skip">… ${fmtNum(x.skip)} satır aynı …</div>` + x.a.slice(2).map(l=>`<div>${esc(l)}</div>`).join("") : x.a.map(l=>`<div>${esc(l)}</div>`).join("");
+    if(x.t==="-") return `<div class="d-del">${esc(x.a)}</div>`;
+    if(x.t==="+") return `<div class="d-add">${esc(x.b)}</div>`;
+    return `<div class="d-chg">${segs(x.seg)}</div>`;
+  }).join("");
+  $("#mT").textContent = r.ratio===100 && !st.add && !st.del && !st.chg ? "İki belgenin yazısı aynı" : "İki belgenin farkı";
+  $("#mB").innerHTML = `<div class="dfiles"><div>Eski: <b>${esc(a.name)}</b><br>${fmtTime(a.mtime)} · ${esc(a.folder)}</div><div>Yeni: <b>${esc(b.name)}</b><br>${fmtTime(b.mtime)} · ${esc(b.folder)}</div></div>
+    <div class="dsum"><span>Benzerlik %${r.ratio}</span><span class="a">${fmtNum(st.add)} satır eklenmiş</span><span class="d">${fmtNum(st.del)} satır silinmiş</span><span class="c">${fmtNum(st.chg)} satır değişmiş</span></div>
+    <div class="diff">${body || `<div class="d-skip">Fark yok</div>`}</div>${r.cut?`<div class="note" style="margin-top:8px">Çok uzun: ilk 2.500 fark gösteriliyor.</div>`:""}
+    <div class="note" style="margin-top:8px">Yalnızca yazı karşılaştırılır (biçim, resim ve tablo düzeni değil). <ins style="background:rgba(26,127,55,.3);text-decoration:none">yeşil</ins> eklenen, <del style="background:rgba(196,50,10,.25)">kırmızı</del> silinen yazı.</div>`;
+}
+async function imgPdfSel(items){
+  if(!items.length) return;
+  toast(`${fmtNum(items.length)} resim PDF yapılıyor…`);
+  let r; try { r = await api("/api/imgpdf", {paths: items.map(x=>x.path)}, null, 900000); } catch(e){ toast("PDF yapılamadı: " + e.message); return; }
+  if(!r.ok){ modal("PDF yapılamadı", `<div class="lst">${(r.errors||[]).map(esc).join("<br>")}</div>`, [["Tamam","pri"]]); return; }
+  toast(`${fmtNum(r.pages)} sayfalık PDF hazır (${fmtSize(r.size)}) ve açılıyor — İndirilenler'de`, async () => { await api("/api/trash", {paths:[r.path]}); toast("PDF çöp kutusuna gönderildi"); });
+  if(r.errors.length) modal("Bazı resimler eklenemedi", `<div class="lst">${r.errors.map(esc).join("<br>")}</div>`, [["Tamam","pri"]]);
+}
+function shrinkSel(items){
+  if(!items.length) return;
+  const total = items.reduce((a,r)=>a+(r.size||0),0);
+  modal(`${fmtNum(items.length)} resim küçültülsün`, `<div class="note">${svg("shrink")}<span>Şu an toplam ${fmtSize(total)}. Asılları <b>değişmez</b>; küçük kopyaları İndirilenler'de yeni bir klasöre kaydedilir ve panoya kopyalanır (WhatsApp / e-postada Ctrl+V).</span></div>`,
+    [["Vazgeç",""],["Küçük (1280 px)",""],["Orta (1920 px)","pri"]], async i => { if(!i) return;
+      toast("Resimler küçültülüyor…");
+      let r; try { r = await api("/api/shrink", {paths: items.map(x=>x.path), max: i===1 ? 1280 : 1920}, null, 900000); } catch(e){ toast("Küçültülemedi: " + e.message); return; }
+      if(!r.ok){ modal("Küçültülemedi", `<div class="lst">${(r.errors||[]).map(esc).join("<br>")}</div>`, [["Tamam","pri"]]); return; }
+      toast(`${fmtNum(r.count)} resim: ${fmtSize(r.before)} → ${fmtSize(r.after)} · panoya kopyalandı`, async () => { await api("/api/trash", {paths:[r.folder]}); toast("Küçültülmüş kopyalar çöp kutusuna gönderildi"); });
+      if(r.errors.length) modal("Bazı resimler küçültülemedi", `<div class="lst">${r.errors.map(esc).join("<br>")}</div>`, [["Tamam","pri"]]);
+    });
+}
+async function pdfSplit(r){
+  let info; try { info = await api("/api/pdfinfo", {path:r.path}, null, 60000); } catch(e){ toast("PDF açılamadı"); return; }
+  if(info.error){ toast(info.error); return; }
+  const n = info.pages;
+  modal("PDF'den sayfa ayır", `<div class="note">${svg("cut")}<span><b>${esc(r.name)}</b> — ${fmtNum(n)} sayfa. Asıl PDF değişmez; ayrılan sayfalar İndirilenler'e yeni PDF olarak kaydedilir.</span></div>
+    <div class="rnform" style="margin-top:12px"><span>Sayfalar</span><input type="text" id="pgSpec" value="1-${n}" placeholder="ör. 1-3, 5, 8-">
+    <span></span><small>Virgülle ayırın: “2” tek sayfa, “3-5” aralık, “7-” 7'den sona kadar.</small>
+    <span></span><label><input type="checkbox" id="pgEach"> Her sayfayı ayrı PDF yap</label></div><div class="note" id="pgErr" style="color:var(--danger);display:none;margin-top:8px"></div>`,
+    [["Vazgeç",""],["Ayır","pri"]], async i => { if(i!==1) return;
+      const spec = $("#pgSpec").value, each = $("#pgEach").checked;
+      let res; try { res = await api("/api/pdfextract", {path:r.path, pages:spec, each}, null, 600000); } catch(e){ toast("Olmadı: " + e.message); return; }
+      if(!res.ok){ toast(res.error); setTimeout(()=>pdfSplit(r), 50); return; }
+      toast(res.folder ? `${fmtNum(res.count)} sayfa ayrı PDF'ler olarak kaydedildi — klasör açılıyor` : `${fmtNum(res.count)} sayfalık yeni PDF hazır ve açılıyor`,
+        async () => { await api("/api/trash", {paths:[res.path]}); toast("Ayrılan sayfalar çöp kutusuna gönderildi"); });
+    });
+  $("#mB").querySelectorAll("input").forEach(x => x.onkeydown = e => { e.stopPropagation(); if(e.key==="Escape") $("#modal").classList.remove("open"); });
+  const f = $("#pgSpec"); f.focus(); f.select();
+}
+async function organizeModal(folder){
+  let p; try { p = await api("/api/organize", {folder, apply:false}, null, 60000); } catch(e){ toast("Olmadı: " + e.message); return; }
+  if(p.error){ toast(p.error); return; }
+  const fn = p.folder.split("\\").filter(Boolean).pop();
+  if(!p.total){ modal(`“${fn}” zaten düzenli`, `<div class="note">${svg("sort")}Bu klasörün içinde (alt klasörler hariç) taşınacak dosya yok.</div>`, [["Tamam","pri"]]); return; }
+  modal(`“${fn}” klasörü düzenlensin mi?`, `<div class="note">${svg("sort")}<span>${fmtNum(p.total)} dosya türüne göre alt klasörlere taşınacak. Alt klasörlerdekilere, inmekte olan ve son 2 dakikada değişen dosyalara dokunulmaz. Aynı adlı dosya varsa üzerine yazılmaz. <b>Geri alınabilir.</b></span></div>
+    <div class="orgl">${p.groups.map(([k,list]) => `<div>${svg("folder")} <b>${esc(fn)}\\${esc(k)}</b> ← ${fmtNum(list.length)} dosya<small>${list.slice(0,8).map(esc).join(", ")}${list.length>8?` …ve ${list.length-8} dosya daha`:""}</small></div>`).join("")}</div>`,
+    [["Vazgeç",""],["Düzenle","pri"]], async i => { if(i!==1) return;
+      let r; try { r = await api("/api/organize", {folder: p.folder, apply:true}, null, 600000); } catch(e){ toast("Olmadı: " + e.message); return; }
+      toast(`${fmtNum(r.done.length)} dosya ${fmtNum(p.groups.length)} klasöre yerleştirildi`, async () => {
+        const u = await api("/api/moveback", {pairs:r.done, cleanup:r.created}, null, 600000);
+        toast(`${fmtNum(u.done.length)} dosya eski yerine döndü`); if(u.errors.length) modal("Bazıları geri taşınamadı", `<div class="lst">${u.errors.map(esc).join("<br>")}</div>`, [["Tamam","pri"]]); search(); });
+      if(r.errors.length) modal("Bazıları taşınamadı", `<div class="lst">${r.errors.map(esc).join("<br>")}</div>`, [["Tamam","pri"]]);
+      if(S.q || S.preset) search();
+    });
+}
+async function photosModal(folder){
+  let p; try { p = await api("/api/photos", {folder, apply:false}, null, 120000); } catch(e){ toast("Olmadı: " + e.message); return; }
+  if(p.error){ toast(p.error); return; }
+  const fn = p.folder.split("\\").filter(Boolean).pop();
+  if(!p.total){ modal(`“${fn}” içinde düzenlenecek fotoğraf yok`, `<div class="note">${svg("photos")}<span>Bu klasörün içinde (alt klasörler hariç) fotoğraf ya da video yok.</span></div>`, [["Tamam","pri"]]); return; }
+  modal(`${fmtNum(p.total)} fotoğraf / video tarihe göre düzenlensin mi?`, `<div class="note">${svg("photos")}<span>Her biri çekildiği aya göre “Yıl\\Ay” klasörüne taşınacak (çekim tarihi fotoğrafın içinden okunur; yoksa dosya tarihi kullanılır). Diğer dosyalara ve alt klasörlere dokunulmaz. <b>Geri alınabilir.</b></span></div>
+    <div class="orgl">${p.groups.map(([k,list]) => `<div>${svg("folder")} <b>${esc(fn)}\\${esc(k)}</b> ← ${fmtNum(list.length)}<small>${list.slice(0,6).map(esc).join(", ")}${list.length>6?` …ve ${list.length-6} daha`:""}</small></div>`).join("")}</div>`,
+    [["Vazgeç",""],["Düzenle","pri"]], async i => { if(i!==1) return;
+      let r; try { r = await api("/api/photos", {folder: p.folder, apply:true}, null, 600000); } catch(e){ toast("Olmadı: " + e.message); return; }
+      toast(`${fmtNum(r.done.length)} fotoğraf / video ${fmtNum(p.groups.length)} aylık klasöre yerleştirildi`, async () => {
+        const u = await api("/api/moveback", {pairs:r.done, cleanup:r.created}, null, 600000);
+        toast(`${fmtNum(u.done.length)} dosya eski yerine döndü`); search(); });
+      if(r.errors.length) modal("Bazıları taşınamadı", `<div class="lst">${r.errors.map(esc).join("<br>")}</div>`, [["Tamam","pri"]]);
+      if(S.q || S.preset) search();
+    });
+}
+async function copyFullText(r){
+  toast("Yazı okunuyor…");
+  let t; try { t = (await api("/api/fulltext", {path:r.path}, null, 120000)).text || ""; } catch(e){ toast("Okunamadı: " + e.message); return; }
+  if(!t.trim()){ toast("Bu dosyada okunabilir yazı bulunamadı"); return; }
+  await navigator.clipboard.writeText(t);
+  toast(`${fmtNum(t.length)} karakter panoya kopyalandı — istediğiniz yere Ctrl+V ile yapıştırın`);
+}
+const TR_GUN = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+function fmtDue(ts){
+  const d = new Date(ts*1000), now = new Date(), day = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - day) / 864e5);
+  const hm = d.toLocaleTimeString("tr-TR", {hour:"2-digit", minute:"2-digit"});
+  if(diff===0) return "Bugün " + hm; if(diff===1) return "Yarın " + hm; if(diff===-1) return "Dün " + hm;
+  return d.toLocaleDateString("tr-TR", {day:"numeric", month:"long"}) + " " + TR_GUN[d.getDay()];
+}
+function renderRem(r){
+  const box = $("#pvRem"); if(!box) return;
+  if(!r.due){ box.innerHTML = ""; return; }
+  const late = r.due*1000 <= Date.now();
+  box.innerHTML = `<div class="remb${late?" late":""}">${svg("bell")}<span>${late?"<b>Zamanı geldi:</b> ":"Hatırlatılacak: "}${fmtDue(r.due)}${r.rtext?` — ${esc(r.rtext)}`:""}</span><button id="remEdit">Değiştir</button><button id="remDone">Tamamlandı</button></div>`;
+  $("#remEdit").onclick = () => remindModal(r);
+  $("#remDone").onclick = async () => { const before = {due:r.due, text:r.rtext};
+    await api("/api/remind", {path:r.path, due:null}); r.due = undefined; r.rtext = undefined; renderRem(r); renderNote(r); refreshRow(r); status();
+    toast("Hatırlatma tamamlandı", async () => { await api("/api/remind", {path:r.path, due:before.due, text:before.text}); r.due = before.due; r.rtext = before.text; renderRem(r); renderNote(r); refreshRow(r); status(); });
+    if(S.preset==="reminders") search(); };
+}
+function refreshRow(r){ const i = view.indexOf(r); if(i<0) return; const el = $(`#list .row[data-i="${i}"]`); if(el) el.outerHTML = rowHTML(r, i).replace(/^<div class="grph[\s\S]*?<\/div>(?=<div class="row)/, ""); }
+function remindModal(r){
+  const pad = x => String(x).padStart(2,"0");
+  const at = (days, h) => { const d = new Date(); d.setDate(d.getDate()+days); d.setHours(h, 0, 0, 0); return d; };
+  const nextMon = () => { const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); d.setHours(9,0,0,0); return d; };
+  const opts = [["Bu akşam", (()=>{ const d=new Date(); d.setHours(Math.max(d.getHours()+1, 18),0,0,0); return d; })()], ["Yarın sabah", at(1, 9)], ["3 gün sonra", at(3, 9)], ["Pazartesi", nextMon()], ["Gelecek hafta", at(7, 9)], ["Gelecek ay", at(30, 9)]];
+  const cur = r.due ? new Date(r.due*1000) : at(1, 9);
+  const val = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  modal(r.due ? "Hatırlatmayı değiştir" : "Bu dosyayı hatırlat", `<div class="note">${svg("bell")}<span><b>${esc(r.name)}</b> — zamanı gelince Neredeydi açıkken uyarır; dosya “Hatırlatmalar”da en üstte durur.</span></div>
+    <div class="rchips">${opts.map(([l],i)=>`<button data-o="${i}">${l}</button>`).join("")}</div>
+    <div class="rnform"><span>Ne zaman</span><input type="datetime-local" id="remAt" value="${val(cur)}" style="border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:inherit;background:var(--panel);color:var(--text)">
+    <span>Not (isteğe bağlı)</span><input type="text" id="remTx" value="${esc(r.rtext||"")}" placeholder="ör. Ödeme yapılacak, Ahmet Bey'e gönder"></div>`,
+    [["Vazgeç",""],["Hatırlat","pri"]], async i => { if(i!==1) return;
+      const d = new Date($("#remAt").value); if(isNaN(d)) { toast("Tarih anlaşılamadı"); return; }
+      const before = r.due ? {due:r.due, text:r.rtext} : null;
+      await api("/api/remind", {path:r.path, due:d.getTime()/1000, text:$("#remTx").value});
+      r.due = d.getTime()/1000; r.rtext = $("#remTx").value.trim(); renderRem(r); renderNote(r); refreshRow(r); status();
+      toast(`${fmtDue(r.due)} hatırlatılacak`, async () => { await api("/api/remind", before ? {path:r.path, due:before.due, text:before.text} : {path:r.path, due:null});
+        r.due = before ? before.due : undefined; r.rtext = before ? before.text : undefined; renderRem(r); renderNote(r); refreshRow(r); status(); });
+    });
+  $("#mB").querySelectorAll("[data-o]").forEach(b => b.onclick = () => { $("#remAt").value = val(opts[+b.dataset.o][1]); $("#mB").querySelectorAll("[data-o]").forEach(x=>x.classList.toggle("on", x===b)); });
+  $("#mB").querySelectorAll("input").forEach(x => x.onkeydown = e => { e.stopPropagation(); if(e.key==="Escape") $("#modal").classList.remove("open"); });
+}
+function mailSel(items){
+  const files = items.filter(r=>!r.dir);
+  if(!files.length){ toast("Klasörler e-postaya eklenemez — önce “ZIP yap” ile paketleyin"); return; }
+  const total = files.reduce((a,r)=>a+(r.size||0),0);
+  const go = async () => {
+    toast("Outlook açılıyor…");
+    let r; try { r = await api("/api/mail", {paths: files.map(x=>x.path)}, null, 120000); } catch(e){ toast("Olmadı: " + e.message); return; }
+    if(r.ok) toast(`${fmtNum(r.count)} dosya ekli yeni e-posta Outlook'ta açıldı — alıcıyı yazıp gönderin`);
+    else modal("Outlook açılamadı", `<div class="note">${svg("mail")}<span>${esc(r.error)}</span></div>`, [["Vazgeç",""],["Dosyaları panoya kopyala","pri"]], async i => { if(i===1){ await api("/api/copyfiles", {paths: files.map(x=>x.path)}, null, 30000); toast("Dosyalar kopyalandı — e-postada Ctrl+V ile ekleyin"); } });
+  };
+  if(total > 20*1024*1024) modal("Ekler çok büyük olabilir", `<div class="note">${svg("mail")}<span>Toplam <b>${fmtSize(total)}</b>. Çoğu e-posta 20–25 MB'tan büyük eki kabul etmez. Önce “ZIP yap” ya da resimleri “Resimleri küçült” ile küçültmeyi deneyin.</span></div>`, [["Vazgeç",""],["Yine de ekle","pri"]], i => { if(i===1) go(); });
+  else go();
+}
+function printSel(items){
+  if(!items.length) return;
+  modal(`${fmtNum(items.length)} dosya yazdırılsın mı?`, `<div class="lst">${items.slice(0,15).map(r=>`• ${esc(r.name)}`).join("<br>")}${items.length>15?`<br>…ve ${items.length-15} dosya daha`:""}</div><div class="note">${svg("printer")}<span>Her dosya kendi programıyla <b>varsayılan yazıcıya</b> gönderilir (sayfa ayarı sorulmaz). Ayar yapmak isterseniz dosyayı açıp oradan yazdırın.</span></div>`,
+    [["Vazgeç",""],["Yazdır","pri"]], async i => { if(i!==1) return;
+      let r; try { r = await api("/api/print", {paths: items.map(x=>x.path)}, null, 120000); } catch(e){ toast("Olmadı: " + e.message); return; }
+      if(r.done.length) toast(`${fmtNum(r.done.length)} dosya yazıcıya gönderildi`);
+      if(r.errors.length) modal("Bazıları yazdırılamadı", `<div class="lst">${r.errors.map(esc).join("<br>")}</div>`, [["Tamam","pri"]]);
+    });
+}
+async function openSel(){ const s=selected(); if(!s.length) return; const r = await api("/api/open", {paths:s.map(x=>x.path)}); if(r.errors.length) toast(r.errors[0]); }
+async function copyPaths(){ const s=selected(); await navigator.clipboard.writeText(s.map(r=>r.del?r.orig:r.path).join("\n")); toast(s.length>1?"Yollar kopyalandı":"Yol kopyalandı"); }
+function trash(items, extra){
+  items = items.filter(r => !r.del); if(!items.length) return;
+  const total = items.reduce((a,r)=>a+(r.size>0?r.size:0),0);
+  modal(`${fmtNum(items.length)} öğe çöp kutusuna gönderilsin mi?`,
+    `<div class="lst">${items.slice(0,30).map(r=>`• ${esc(r.name)} <small>(${fmtSize(r.size)})</small><br><small>${esc(r.folder)}</small>`).join("<br>")}${items.length>30?`<br>…ve ${items.length-30} öğe daha`:""}</div>
+     <div class="note">${svg("undo")}Toplam ${fmtSize(total)}. Geri Dönüşüm Kutusu'na gider; istediğinizde “Silinen dosyalar”dan geri yükleyebilirsiniz. ${extra||""}</div>`,
+    [["Vazgeç",""],["Çöpe at","pri"]], async i => { if(i!==1) return;
+      const r = await api("/api/trash", {paths: items.map(x=>x.path)}, null, 120000);
+      const gone = new Set(r.done);
+      const undoTrash = async () => { const u = await api("/api/untrash", {paths:[...gone]}, null, 120000);
+        toast(u.done.length ? `${u.done.length} öğe asıl yerine geri getirildi` : "Geri getirilemedi — “Silinen dosyalar”dan geri yükleyebilirsiniz");
+        if(S.preset==="space") spaceLoad(spacePath); else search(); };
+      if(gone.size && S.preset==="space"){ toast(`${gone.size} öğe çöp kutusuna gönderildi`, undoTrash); spaceLoad(spacePath); }
+      else if(gone.size){
+        rows = rows.filter(x => !gone.has(x.path));
+        if(rows.length && rows[0].grp !== undefined){ // kopya gruplarinda tek kalanlari temizle
+          const cnt = {}; rows.forEach(x => cnt[x.grp] = (cnt[x.grp]||0) + 1); rows = rows.filter(x => cnt[x.grp] > 1);
+        }
+        applySort(); renderList(true); toast(`${gone.size} öğe çöp kutusuna gönderildi`, undoTrash);
+      }
+      if(r.errors.length) modal("Bazıları çöpe atılamadı", `<div class="lst">${r.errors.map(esc).join("<br>")}</div>`, [["Tamam","pri"]]);
+    });
+}
+function restore(items){
+  if(!items.length) return;
+  modal("Asıl yerine geri yüklensin mi?", `<div class="lst">${items.slice(0,30).map(r=>`• ${esc(r.name)}<br><small>→ ${esc(r.folder)}</small>`).join("<br>")}</div>`,
+    [["Vazgeç",""],["Geri yükle","pri"]], async i => { if(i!==1) return;
+      const r = await api("/api/restore", {items:items.map(x=>({path:x.path, orig:x.orig}))});
+      if(r.done.length) toast(`${r.done.length} öğe geri yüklendi`, async () => { await api("/api/trash", {paths:r.done}, null, 120000); toast("Tekrar çöp kutusuna gönderildi"); search(); });
+      if(r.errors.length) modal("Bazıları geri yüklenemedi", `<div class="lst">${r.errors.map(esc).join("<br>")}</div>`, [["Tamam","pri"]]);
+      search(); });
+}
+function modal(title, body, buttons, cb){
+  $("#modal .dlg").classList.remove("wide");
+  $("#mT").textContent=title; $("#mB").innerHTML=body;
+  $("#mA").innerHTML = buttons.map(([t,c],i)=>`<button class="btn ${c}" data-i="${i}">${t}</button>`).join("");
+  $("#modal").classList.add("open");
+  $("#mA").onclick = e => { const b=e.target.closest("button"); if(!b) return; $("#modal").classList.remove("open"); cb && cb(+b.dataset.i); };
+}
+function showMenu(x,y){
+  const s=selected(), del=s.some(r=>r.del), M=$("#menu");
+  M.innerHTML = `<button data-a="open">${svg("open")}Aç</button>`
+    + (del ? `<button data-a="restore">${svg("undo")}Asıl yerine geri yükle</button><button data-a="bin">${svg("bin")}Geri Dönüşüm Kutusu'nu aç</button>`
+           : `<button data-a="reveal">${svg("folder")}Bulunduğu klasörü aç</button>`)
+    + (del ? "" : `<button data-a="copyfile">${svg("clip")}Dosyayı kopyala (WhatsApp / e-posta için)</button>`)
+    + `<hr><button data-a="copy">${svg("copy")}Tam yolu kopyala</button><button data-a="copyname">${svg("file")}Adını kopyala</button>`
+    + `<button data-a="here">${svg("search")}Bu klasörün içinde ara</button>`
+    + (del || s.length!==1 ? "" : `<button data-a="star">${svg("star")}${s[0].star?"Yıldızı kaldır":"Yıldızla"}</button>`)
+    + `<button data-a="pin">${svg("pin")}Klasörü kenar çubuğuna sabitle</button>`
+    + (del ? "" : `<hr>` + (s.length===1 ? `<button data-a="note">${svg("note")}${s[0].unote?"Notu düzenle":"Not ekle"}</button><button data-a="remind">${svg("bell")}${s[0].due?"Hatırlatmayı değiştir":"Hatırlat…"}</button>` : "")
+        + `<button data-a="mail">${svg("mail")}E-postayla gönder (Outlook)</button>` + (s.some(r=>!r.dir) ? `<button data-a="print">${svg("printer")}Yazdır</button>` : "")
+        + `<button data-a="zip">${svg("zip")}ZIP olarak paketle</button><button data-a="gather">${svg("gather")}Bir klasörde topla (kopyala / taşı)…</button>`
+        + `<button data-a="rename">${svg("rename")}${s.length>1?"Toplu yeniden adlandır…":"Yeniden adlandır…"}</button>`
+        + (s.filter(r=>r.ext==="pdf").length>1 ? `<button data-a="merge">${svg("merge")}PDF'leri birleştir</button>` : "")
+        + (s.length===1 && s[0].ext==="pdf" ? `<button data-a="pdfsplit">${svg("cut")}PDF'den sayfa ayır…</button>` : "")
+        + (canCompare(s) ? `<button data-a="cmpdocs">${svg("diff")}İki belgenin farkını göster</button>` : "")
+        + (s.some(isConvImg) ? `<button data-a="imgpdf">${svg("imgpdf")}Resimlerden PDF yap</button><button data-a="shrink">${svg("shrink")}Resimleri küçült (WhatsApp / e-posta)</button>` : "")
+        + (s.length===1 && s[0].dir ? `<button data-a="organize">${svg("sort")}Bu klasörü türlere göre düzenle…</button><button data-a="photos">${svg("photos")}Fotoğrafları tarihe göre düzenle…</button>` : ""))
+    + (del ? "" : `<hr><button data-a="trash" class="danger">${svg("trash")}Çöp kutusuna gönder</button>`);
+  M.style.display="block";
+  M.style.left = Math.min(x, innerWidth-M.offsetWidth-8)+"px"; M.style.top = Math.min(y, innerHeight-M.offsetHeight-8)+"px";
+  M.onclick = e => { const b=e.target.closest("button"); if(b){ hideMenu(); act(b.dataset.a);} };
+}
+function hideMenu(){ $("#menu").style.display="none"; }
+
+/* ---------------- klavye */
+document.addEventListener("keydown", e => {
+  if(e.altKey && e.key==="ArrowLeft"){ e.preventDefault(); goBack(); return; }
+  if((e.ctrlKey && e.key==="f") || e.key==="F3"){ e.preventDefault(); $("#q").focus(); $("#q").select(); }
+  else if(e.key==="Escape"){ if($("#modal").classList.contains("open")) $("#modal").classList.remove("open"); else if($("#menu").style.display==="block") hideMenu(); else clearAll(); }
+  else if(e.key==="F5"){ e.preventDefault(); $("#rescan").click(); }
+  else if(e.key==="Delete" && document.activeElement && document.activeElement.id==="list" && selected().length){ e.preventDefault(); trash(selected()); }
+});
+
+/* ---------------- dizin durumu */
+async function status(){
+  let s; try { s = await api("/api/status", {}, "status", 10000); } catch(e){ return; }
+  const bar=$("#idxBar");
+  if(s.scan.running){ $("#idxT").textContent="Bilgisayar taranıyor"; $("#idxS").textContent=`${fmtNum(s.scan.count)} öğe bulundu…`; bar.className="bar ind"; bar.style.display="block"; }
+  else if(s.cidx.running){ $("#idxT").textContent="Belgelerin içi okunuyor"; $("#idxS").textContent=s.cidx.total?`${fmtNum(s.cidx.done)} / ${fmtNum(s.cidx.total)} (resimlerdeki yazılar dahil)`:"Hazırlanıyor…";
+    bar.className="bar"; bar.style.display="block"; bar.firstElementChild.style.width = (s.cidx.total? s.cidx.done/s.cidx.total*100 : 3)+"%"; }
+  else { $("#idxT").textContent = s.scan.error ? "Tarama hatası" : "Hazır";
+    $("#idxS").innerHTML = s.scan.error ? esc(s.scan.error) : `${fmtNum(s.total)} öğe · ${fmtNum(s.cidx.ready)} belgenin içeriği<br>${s.live&&s.live.on?"Canlı takip açık: yeni dosyalar anında eklenir":"Son tarama: "+fmtTime(s.last)}`
+      + (s.lowdisk ? `<br><a href="#" id="lowDisk" style="color:var(--danger);font-weight:600">⚠ ${esc(s.lowdisk.drive)} diskinde ${fmtSize(s.lowdisk.free)} boş kaldı — yer aç</a>` : "");
+    bar.style.display="none";
+    const ld = $("#lowDisk"); if(ld) ld.onclick = e => { e.preventDefault(); const b = document.querySelector('#quick [data-p="cleanup"]'); if(b) b.click(); toast("Temizlik, En büyük dosyalar ve Kopya dosyalar ile yer açabilirsiniz"); }; }
+  if(typeof s.due === "number"){
+    const qb = document.querySelector('#quick [data-p="reminders"]');
+    if(qb){ let bd = qb.querySelector(".qbadge"); if(s.due){ if(!bd){ bd = document.createElement("span"); bd.className = "qbadge"; qb.appendChild(bd); } bd.textContent = s.due; } else if(bd) bd.remove(); }
+    if((lastDue === null && s.due > 0) || (lastDue !== null && s.due > lastDue)) toast(`⏰ Hatırlatma: ${fmtNum(s.due)} dosyanın zamanı geldi`, () => { const b = document.querySelector('#quick [data-p="reminders"]'); if(b) b.click(); }, "Göster");
+    lastDue = s.due;
+  }
+  if(s.live){
+    if(liveBase===null) liveBase = s.live.n;
+    const k = s.live.n - liveBase, P = $("#livePill");
+    if(k > 0 && ["recent","downloads"].includes(S.preset) && !S.q){ liveBase = s.live.n; P.style.display="none"; search(); toast(`${fmtNum(k)} yeni dosya listeye eklendi`); }
+    else if(k > 0){ P.style.display="flex"; P.innerHTML = `${svg("fire")}${fmtNum(k)} yeni dosya`; P.title = "Az önce gelenler: " + s.live.last.join(", ") + " — göstermek için tıklayın"; }
+  }
+  const info = `${s.scan.running}`;
+  if(lastInfo==="true" && info==="false" && view.length===0 && (S.q||S.preset||S.type!=="all")) search();
+  lastInfo = info;
+}
+let liveBase = null, lastDue = null;
+$("#livePill").onclick = () => { liveBase = null; $("#livePill").style.display="none"; const b = document.querySelector('#quick [data-p="recent"]'); if(b) b.click(); };
+setInterval(status, 1500);
+document.addEventListener("visibilitychange", () => { if(!document.hidden) status(); });
+window.addEventListener("pagehide", () => navigator.sendBeacon("/api/bye?t="+TOKEN, ""));
+
+/* ---------------- baslat */
+(async () => {
+  showEmpty("start"); preview(null);
+  try { buildSide(await api("/api/locations")); } catch(e){}
+  renderPins(); loadTags();
+  status();
+})();
+</script>
+</body>
+</html>
